@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Crypto2027 Mine</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; user-select: none; }
+    body {
+      margin: 0;
+      background: linear-gradient(160deg, #0d1117, #161b22);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #1f2630;
+      border: 1px solid #303846;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .balance {
+      font-size: 32px;
+      font-weight: bold;
+      color: #f5b942;
+      margin: 6px 0;
+    }
+    .sub { color: #9aa5b4; font-size: 13px; }
+    .tap-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 22px 0;
+    }
+    .tap-btn {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      border: 5px solid #f5b942;
+      background: radial-gradient(circle at 30% 30%, #ffd56b, #d9820b);
+      color: #111;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(245, 185, 66, 0.35);
+      transition: transform 0.08s ease;
+    }
+    .tap-btn:active { transform: scale(0.94); }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-primary { background: #2ea043; color: #fff; }
+    .btn-sec { background: #2b3442; color: #fff; }
+    .status { font-size: 13px; color: #7ee787; margin-top: 8px; min-height: 18px; }
+    .err { color: #ff7b72; }
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #3c4657;
+      background: #12161c;
+      color: #fff;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="sub">User: <span id="userLabel">Loading...</span></div>
+    <div class="balance" id="balance">0</div>
+    <div class="sub">Energy: <span id="energy">100</span> / <span id="maxEnergy">100</span></div>
+    <div class="status" id="statusMsg"></div>
+  </div>
+
+  <div class="tap-wrap">
+    <button class="tap-btn" id="tapBtn">TAP TO MINE</button>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:bold; margin-bottom:6px;">Sponsor Channel Task</div>
+    <div class="sub">Channel: @free_mining_Crypto1</div>
+    <button class="btn btn-sec" onclick="openSponsor()">1. Join Sponsor Channel</button>
+    <button class="btn btn-primary" onclick="verifyChannel()">2. Verify & Claim Bonus</button>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:bold; margin-bottom:6px;">Withdraw</div>
+    <input id="walletInput" type="text" placeholder="Enter wallet address / ID" />
+    <button class="btn btn-sec" onclick="requestWithdraw()">Request Withdraw</button>
+  </div>
+
+  <script>
+    const BACKEND_URL = "https://miner-backend2.onrender.com";
+    const SPONSOR_CHANNEL = "@free_mining_Crypto1";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.expand();
+      tg.ready();
+    }
+
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const userId = tgUser ? String(tgUser.id) : "demo_user_1";
+    const userName = tgUser ? (tgUser.username || tgUser.first_name || "Miner") : "Demo Miner";
+    document.getElementById("userLabel").textContent = `${userName} (${userId})`;
+
+    let state = { balance: 0, energy: 100, maxEnergy: 100 };
+
+    function setMsg(text, isErr = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = text;
+      el.className = isErr ? "status err" : "status";
+    }
+
+    function render() {
+      document.getElementById("balance").textContent = Number(state.balance || 0).toLocaleString();
+      document.getElementById("energy").textContent = state.energy ?? 100;
+      document.getElementById("maxEnergy").textContent = state.maxEnergy ?? 100;
+    }
+
+    async function loadProfile() {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/user`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId, userName, initData: tg ? tg.initData : "" })
+        });
+        const data = await res.json();
+        if (data && (data.balance !== undefined || data.user)) {
+          const u = data.user || data;
+          state.balance = u.balance ?? 0;
+          state.energy = u.energy ?? 100;
+          state.maxEnergy = u.maxEnergy ?? 100;
+          render();
+        }
+      } catch (e) {
+        setMsg("Server waking up or connecting...", true);
+      }
+    }
+
+    document.getElementById("tapBtn").addEventListener("click", async () => {
+      if ((state.energy ?? 1) <= 0) {
+        setMsg("Energy khatam! Thodi der baad try karein.", true);
+        return;
+      }
+      state.balance = (state.balance || 0) + 1;
+      state.energy = Math.max(0, (state.energy ?? 100) - 1);
+      render();
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/tap`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId, taps: 1, initData: tg ? tg.initData : "" })
+        });
+        const data = await res.json();
+        const u = data.user || data;
+        if (u && u.balance !== undefined) {
+          state.balance = u.balance;
+          state.energy = u.energy ?? state.energy;
+          render();
+        }
+      } catch (e) {
+        setMsg("Sync error, retry karein.", true);
+      }
+    });
+
+    function openSponsor() {
+      const ch = SPONSOR_CHANNEL.replace("@", "");
+      const url = `https://t.me/${ch}`;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
+    }
+
+    async function verifyChannel() {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/verify-channel`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId, channel: SPONSOR_CHANNEL })
+        });
+        const data = await res.json();
+        if (data.ok || data.verified || data.success) {
+          setMsg(data.message || "Channel verified!");
+          loadProfile();
+        } else {
+          setMsg(data.message || "Pehle channel join karein.", true);
+        }
+      } catch (e) {
+        setMsg("Verify endpoint check karein.", true);
+      }
+    }
+
+    async function requestWithdraw() {
+      const wallet = document.getElementById("walletInput").value.trim();
+      if (!wallet) {
+        setMsg("Wallet address dalein.", true);
+        return;
+      }
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/withdraw`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId, wallet })
+        });
+        const data = await res.json();
+        setMsg(data.message || (data.ok ? "Withdraw request submitted!" : "Withdraw failed."), !data.ok);
+      } catch (e) {
+        setMsg("Withdraw error.", true);
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>
+          
