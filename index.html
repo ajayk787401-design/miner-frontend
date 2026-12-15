@@ -24,6 +24,24 @@
       padding: 14px;
       margin-bottom: 12px;
     }
+    .sponsor-banner {
+      background: linear-gradient(120deg, #1e293b, #172554);
+      border: 1px solid #3b82f6;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: #2563eb;
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
     .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -45,8 +63,8 @@
     .msg.err { color: #fca5a5; }
     .mine-wrap { display: flex; justify-content: center; margin: 16px 0; }
     .mine-btn {
-      width: 175px;
-      height: 175px;
+      width: 170px;
+      height: 170px;
       border-radius: 50%;
       border: 4px solid #fbbf24;
       background: radial-gradient(circle at 30% 30%, #fde047, #d97706);
@@ -69,9 +87,10 @@
     }
     .btn-green { background: #16a34a; color: #fff; }
     .btn-blue { background: #2563eb; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
     .btn-gray { background: #334155; color: #fff; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .upgrade-item, .task-item {
+    .upgrade-item, .task-item, .plan-item {
       background: #131822;
       border: 1px solid #2a3446;
       border-radius: 10px;
@@ -81,7 +100,35 @@
     .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .item-title { font-size: 14px; font-weight: bold; }
     .item-sub { font-size: 12px; color: #9fb0c7; margin-top: 4px; }
-    input {
+    .addr-box {
+      background: #0b1120;
+      border: 1px dashed #3b82f6;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      color: #93c5fd;
+      word-break: break-all;
+      margin-top: 8px;
+      user-select: text;
+    }
+    .qr-box {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .qr-box img {
+      width: 185px;
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto 6px auto;
+    }
+    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    input, select {
       width: 100%;
       padding: 10px;
       border-radius: 10px;
@@ -95,10 +142,18 @@
 </head>
 <body>
   <div class="app">
+    <div class="sponsor-banner">
+      <div class="badge">Sponsored Slot</div>
+      <div class="item-title">Official Mining & Updates Channel</div>
+      <div class="item-sub">Join @free_mining_Crypto1 for tasks, campaigns & 20% sponsor reward pool updates.</div>
+      <button class="btn btn-blue" onclick="openChannel()">Open Sponsor Channel</button>
+    </div>
+
     <div class="card">
       <div id="userInfo" class="energy">Loading profile...</div>
       <div class="balance" id="balance">0</div>
       <div class="energy" id="energy">Energy: 0 / 100</div>
+      <div class="energy" id="walletBalLine" style="color:#6ee7b7;margin-top:4px;">Deposit Wallet: ₹0 • Plan: Free</div>
       <div class="stats-row" style="margin-top:10px;">
         <div class="mini-box">
           <div class="mini-label">LEVEL</div>
@@ -118,6 +173,46 @@
 
     <div class="mine-wrap">
       <button class="mine-btn" id="tapBtn" onclick="handleTap()">TAP TO MINE</button>
+    </div>
+
+    <div class="card">
+      <h3>Deposit (INR & Crypto)</h3>
+      <div class="item-sub">Pay via UPI, Bank/IMPS, Cards/Wallets ya USDT, BTC, BNB & TRX.</div>
+      <div class="tab-row">
+        <button class="btn btn-blue" style="margin-top:0;" onclick="setPayMode('INR')">INR (UPI / Bank / All)</button>
+        <button class="btn btn-amber" style="margin-top:0;" onclick="setPayMode('CRYPTO')">USDT / Crypto</button>
+      </div>
+
+      <div id="inrSection">
+        <select id="inrMethodSelect">
+          <option value="UPI (GPay / PhonePe / Paytm / Navi)">UPI (GPay / PhonePe / Paytm / Navi)</option>
+          <option value="IMPS / NEFT / Bank Transfer">IMPS / NEFT / Bank Transfer</option>
+          <option value="Debit / Credit Card / NetBanking">Debit / Credit Card / NetBanking</option>
+          <option value="Paytm / Amazon Pay / Mobikwik Wallet">Paytm / Amazon Pay / Mobikwik Wallet</option>
+        </select>
+        <div class="qr-box">
+          <img id="upiQrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi%3A%2F%2Fpay%3Fpa%3D8882107956%40naviaxis%26pn%3DAJAY" alt="UPI QR Code" />
+          <div style="font-size:12px;font-weight:bold;">AJAY • 8882107956@naviaxis</div>
+        </div>
+        <div class="addr-box" id="upiDisplay">UPI ID: 8882107956@naviaxis</div>
+        <button class="btn btn-gray" onclick="copyUpiOnly()">Copy UPI ID</button>
+      </div>
+
+      <div id="cryptoSection" style="display:none;">
+        <select id="cryptoCoinSelect" onchange="updateCryptoAddress()"></select>
+        <div class="addr-box" id="cryptoAddrDisplay">Select coin to view wallet address</div>
+        <button class="btn btn-gray" onclick="copyCryptoOnly()">Copy Wallet Address</button>
+      </div>
+
+      <input id="depositAmount" type="number" min="1" step="any" placeholder="Enter Amount (e.g. 10, 79, 399 or USDT)" />
+      <input id="depositTxRef" type="text" placeholder="Enter UTR / Transaction ID / Hash (TXID)" />
+      <button class="btn btn-green" onclick="submitDeposit()">Submit Deposit Proof</button>
+    </div>
+
+    <div class="card">
+      <h3>Subscription Plans (₹10 – ₹399)</h3>
+      <div class="item-sub">Boost per-hour mining, tap power & instant coins.</div>
+      <div id="plansContainer"></div>
     </div>
 
     <div class="card">
@@ -179,8 +274,11 @@
     </div>
 
     <div class="card">
-      <h3>Withdraw</h3>
-      <input id="walletInput" type="text" placeholder="Enter wallet address / ID" />
+      <h3>Reward Pool & Withdraw</h3>
+      <div class="item-sub">
+        20% of received sponsor/ad revenue goes to the user reward pool. Payouts depend on funded pool balance & rules.
+      </div>
+      <input id="walletInput" type="text" placeholder="Enter wallet address / ID (Binance, Bybit, CoinDCX)" />
       <button class="btn btn-green" onclick="requestWithdraw()">Request Withdraw</button>
     </div>
   </div>
@@ -188,6 +286,9 @@
   <script>
     const BACKEND_URL = "https://miner-backend2.onrender.com";
     const CHANNEL_URL = "https://t.me/free_mining_Crypto1";
+    const DEFAULT_UPI = "8882107956@naviaxis";
+    const DEFAULT_PAYEE = "AJAY";
+
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
@@ -199,10 +300,61 @@
     const userId = tgUser?.id ? String(tgUser.id) : "guest_demo_user";
     const userName = tgUser?.first_name || tgUser?.username || "Miner";
 
+    let currentPayMode = "INR";
+    let currentUpiId = DEFAULT_UPI;
+    let cryptoWalletsMap = {};
+    let plansList = [];
+
     function setMsg(text, isError = false) {
       const el = document.getElementById("msg");
       el.textContent = text || "";
       el.className = isError ? "msg err" : "msg";
+    }
+
+    function setPayMode(mode) {
+      currentPayMode = mode;
+      document.getElementById("inrSection").style.display = mode === "INR" ? "block" : "none";
+      document.getElementById("cryptoSection").style.display = mode === "CRYPTO" ? "block" : "none";
+    }
+
+    function updateCryptoAddress() {
+      const coin = document.getElementById("cryptoCoinSelect").value;
+      const addr = cryptoWalletsMap[coin] || "Wallet not configured";
+      document.getElementById("cryptoAddrDisplay").textContent = `${coin}: ${addr}`;
+    }
+
+    function copyUpiOnly() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(currentUpiId);
+        setMsg(`UPI ID copied: ${currentUpiId}`);
+      }
+    }
+
+    function copyCryptoOnly() {
+      const coin = document.getElementById("cryptoCoinSelect").value;
+      const addr = cryptoWalletsMap[coin] || "";
+      if (addr && navigator.clipboard) {
+        navigator.clipboard.writeText(addr);
+        setMsg(`${coin} address copied!`);
+      }
+    }
+
+    function renderPlans(plans, activePlan) {
+      const box = document.getElementById("plansContainer");
+      if (!plans || !plans.length) return;
+      box.innerHTML = plans.map((p) => `
+        <div class="plan-item">
+          <div class="item-top">
+            <div>
+              <div class="item-title">${p.name} • ₹${p.priceInr} (~${p.priceUsdt} USDT)</div>
+              <div class="item-sub">+${p.bonusCoins} Coins • +${p.bonusPerHour}/hr • +${p.bonusTap} Tap (${p.days}d)</div>
+            </div>
+            <button class="btn btn-amber" style="width:auto;margin:0;" onclick="activatePlan('${p.id}', ${p.priceInr})">
+              ${activePlan === p.name ? "Active" : "Buy ₹" + p.priceInr}
+            </button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function renderState(data) {
@@ -218,9 +370,33 @@
       document.getElementById("userInfo").textContent = `User: ${u.firstName || userName} (${userId})`;
       document.getElementById("balance").textContent = String(balance);
       document.getElementById("energy").textContent = `Energy: ${energy} / ${maxEnergy}`;
+      document.getElementById("walletBalLine").textContent = `Deposit Wallet: ₹${u.inrBalance ?? 0} • Plan: ${u.activePlan || "Free"}`;
       document.getElementById("levelVal").textContent = `Lv. ${level}`;
       document.getElementById("profitVal").textContent = `+${profitPerHour}/hr`;
       document.getElementById("tapPowerVal").textContent = `+${tapPower}`;
+
+      if (u.paymentConfig) {
+        currentUpiId = u.paymentConfig.upiId || DEFAULT_UPI;
+        const payee = encodeURIComponent(u.paymentConfig.merchantName || DEFAULT_PAYEE);
+        const paEncoded = encodeURIComponent(currentUpiId);
+        document.getElementById("upiDisplay").textContent = `UPI ID: ${currentUpiId}`;
+        document.getElementById("upiQrImg").src =
+          `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi%3A%2F%2Fpay%3Fpa%3D${paEncoded}%26pn%3D${payee}`;
+
+        cryptoWalletsMap = u.paymentConfig.cryptoWallets || {};
+        const selectEl = document.getElementById("cryptoCoinSelect");
+        if (selectEl.options.length === 0) {
+          Object.keys(cryptoWalletsMap).forEach((coin) => {
+            const opt = document.createElement("option");
+            opt.value = coin;
+            opt.textContent = coin;
+            selectEl.appendChild(opt);
+          });
+          updateCryptoAddress();
+        }
+        plansList = u.paymentConfig.plans || [];
+        renderPlans(plansList, u.activePlan);
+      }
 
       document.getElementById("rigTitle").textContent = `Mining Rig (Lv. ${u.rigLevel || 1})`;
       document.getElementById("rigSub").textContent = `Current: +${profitPerHour}/hr • Cost: ${costs.rigCost}`;
@@ -270,6 +446,40 @@
         renderState(data);
       } catch (e) {
         setMsg(e.message || "Backend connect nahi ho pa raha.", true);
+      }
+    }
+
+    async function submitDeposit() {
+      const amount = Number(document.getElementById("depositAmount").value || 0);
+      const txRef = document.getElementById("depositTxRef").value.trim();
+      const method = currentPayMode === "INR"
+        ? document.getElementById("inrMethodSelect").value
+        : document.getElementById("cryptoCoinSelect").value;
+      const currency = currentPayMode === "INR" ? "INR" : document.getElementById("cryptoCoinSelect").value;
+
+      if (amount <= 0 || !txRef) {
+        setMsg("Amount aur UTR / TXID zaroor dalein.", true);
+        return;
+      }
+
+      try {
+        const data = await postApi("/api/deposit", { method, currency, amount, txRef });
+        document.getElementById("depositAmount").value = "";
+        document.getElementById("depositTxRef").value = "";
+        setMsg(data.message || "Deposit submitted!");
+      } catch (e) {
+        setMsg(e.message || "Deposit error.", true);
+      }
+    }
+
+    async function activatePlan(planId, priceInr) {
+      try {
+        const data = await postApi("/api/subscribe", { planId });
+        renderState(data);
+        setMsg(data.message || "Subscription activated!");
+      } catch (e) {
+        document.getElementById("depositAmount").value = priceInr;
+        setMsg(e.message || `Pehle ₹${priceInr} deposit karein.`, true);
       }
     }
 
