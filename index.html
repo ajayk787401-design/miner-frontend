@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Crypto2027 Auto-Miner</title>
+  <title>Crypto2027 Multi-Coin Miner &amp; Game</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
@@ -36,7 +36,33 @@
     }
     h2, h3 { margin: 0 0 6px 0; font-size: 16px; }
     .sub { font-size: 12px; color: #9fb0c7; line-height: 1.4; }
-    .coins { font-size: 32px; font-weight: 800; color: #fbbf24; margin: 6px 0; }
+    .coins { font-size: 30px; font-weight: 800; color: #fbbf24; margin: 4px 0; }
+    .bal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .bal-box {
+      background: #0e141f;
+      border: 1px solid #222d40;
+      border-radius: 10px;
+      padding: 7px;
+      text-align: center;
+    }
+    .bal-sym { font-size: 10px; color: #93c5fd; font-weight: 700; }
+    .bal-num { font-size: 12px; font-weight: 800; color: #34d399; margin-top: 2px; word-break: break-all; }
+    .timer-pill {
+      display: inline-block;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -52,15 +78,15 @@
     }
     .stat-label { font-size: 10px; color: #8fa2bd; }
     .stat-val { font-size: 13px; font-weight: 700; margin-top: 2px; }
-    .tap-wrap { display: flex; justify-content: center; margin: 16px 0 8px 0; }
+    .tap-wrap { display: flex; justify-content: center; margin: 14px 0 8px 0; }
     .tap-btn {
-      width: 185px;
-      height: 185px;
+      width: 165px;
+      height: 165px;
       border-radius: 50%;
       border: 6px solid #f59e0b;
       background: radial-gradient(circle at 35% 30%, #fde047, #eab308 65%, #b45309 100%);
       color: #111827;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 0 28px rgba(245, 158, 11, 0.35);
@@ -80,6 +106,7 @@
     .btn-blue { background: #2563eb; }
     .btn-green { background: #16a34a; }
     .btn-orange { background: #ea580c; }
+    .btn-red { background: #dc2626; }
     .btn-dark { background: #253044; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     input, select {
@@ -114,7 +141,7 @@
       margin-top: 8px;
     }
     .pill-btn {
-      background: #ea580c;
+      background: #16a34a;
       color: #fff;
       border: none;
       border-radius: 10px;
@@ -124,7 +151,6 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .pill-blue { background: #2563eb; }
     .toast {
       position: fixed;
       top: 12px;
@@ -182,18 +208,18 @@
   <div class="app">
     <!-- TAB 1: HOME -->
     <div id="tab-home" class="tab-page active">
-      <div class="card" style="background: linear-gradient(135deg, #172554, #151c28); border-color: #2563eb;">
-        <div class="badge">AUTO MINING ACTIVE</div>
-        <h3>Official Mining &amp; Updates Channel</h3>
-        <div class="sub">Join @free_mining_Crypto1 for tasks, campaigns &amp; 20% sponsor reward pool updates.</div>
-        <button class="btn btn-blue" onclick="openLink('https://t.me/free_mining_Crypto1')">Open Sponsor Channel</button>
-      </div>
-
       <div class="card">
+        <div class="badge">12-HR MINING &amp; MULTI-COIN</div>
         <div class="sub" id="userLabel">User: Guest</div>
-        <div class="coins" id="coinsVal">0.00</div>
-        <div class="sub" id="energyLabel">Energy: 100 / 100</div>
-        <div class="sub" style="color:#34d399; font-weight:600; margin-top:2px;" id="walletSub">Wallet: ₹0 • Plan: Free • Invites: 0</div>
+        <div class="coins" id="miningCoinsVal">100.00</div>
+        <div class="sub">Mining Coins • 1000 Mining Coins = ₹1 OR 1 GAME Coin (Dono Withdrawable)</div>
+
+        <div class="bal-grid" id="balancesGrid"></div>
+        <div id="miningTimerBadge" class="timer-pill">12h Mining Left: 12h 00m 00s</div>
+
+        <button id="startMiningBtn" class="btn btn-green" onclick="startMining12h()" style="display:none;">
+          Start Mining (12 Hours Session)
+        </button>
 
         <div class="stats-grid">
           <div class="stat-box">
@@ -201,8 +227,8 @@
             <div class="stat-val" id="levelVal">Lv. 1</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">AUTO / HR</div>
-            <div class="stat-val" id="pphVal">+60/hr</div>
+            <div class="stat-label">SLOW SPEED</div>
+            <div class="stat-val" id="pphVal">+20/hr</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">TAP POWER</div>
@@ -214,183 +240,133 @@
           <button class="tap-btn" onclick="handleTap()">TAP TO MINE</button>
         </div>
 
-        <button id="quickLevelBtn" class="btn btn-orange" onclick="buyUpgrade('level')">Upgrade Level (+150/hr &amp; +1 Tap) • 500 Coins</button>
+        <div class="row-2">
+          <button class="btn btn-green" onclick="convertMining('INR')">1000 → ₹1 (Withdraw)</button>
+          <button class="btn btn-blue" onclick="convertMining('GAME')">1000 → 1 GAME</button>
+        </div>
+        <button id="quickLevelBtn" class="btn btn-orange" onclick="buyUpgrade('level')">Level Up (+20/hr Slow) • 600</button>
       </div>
 
       <div class="card">
-        <h3>Invite Friends (+500 Coins / Invite)</h3>
-        <div class="sub">Withdrawal ke liye kam se kam <strong>1 Invite</strong> zaroori hai. Link share karein—koi bhi ek click mein add ho sakta hai:</div>
+        <h3>Invite Friends (+500 Mining Coins)</h3>
+        <div class="sub">Withdrawal ke liye kam se kam <strong>1 Invite</strong> zaroori hai:</div>
         <div id="inviteLinkBox" class="addr-box">https://t.me/crypto2027mine_bot?start=ref_7579261395</div>
         <div class="row-2">
-          <button class="btn btn-green" onclick="shareInvite()">Share Invite Link</button>
+          <button class="btn btn-green" onclick="shareInvite()">Share Invite</button>
           <button class="btn btn-dark" onclick="copyInvite()">Copy Link</button>
         </div>
       </div>
     </div>
 
-    <!-- TAB 2: TASK -->
+    <!-- TAB 2: GAME (MULTI-COIN BET + TRADING MARKET + ADS) -->
     <div id="tab-task" class="tab-page">
       <div class="card">
-        <h3>Tasks &amp; Invite Bonus</h3>
-        <button id="dailyBtn" class="btn btn-blue" onclick="claimDaily()">Claim Daily Bonus (+200)</button>
+        <h3>Aamne-Samne Bet (Sabhi Coins • 2% Fee)</h3>
+        <div class="sub">INR, USDT, GAME, BTC, ETH, SOL kisi bhi coin se bet lagayein. Equal 2% commission.</div>
+        <select id="betAsset">
+          <option value="GAME">GAME Coin</option>
+          <option value="INR">INR (₹)</option>
+          <option value="USDT">USDT</option>
+          <option value="BTC">BTC</option>
+          <option value="ETH">ETH</option>
+          <option value="SOL">SOL</option>
+        </select>
+        <input id="betStakeInput" type="number" step="any" value="10" placeholder="Bet amount" />
+        <button class="btn btn-green" onclick="createBet()">Create Open Bet</button>
+        <div id="openBetsBox" style="margin-top:8px;"></div>
+      </div>
 
-        <div class="list-item" style="flex-direction:column; align-items:stretch;">
-          <div>
-            <strong>Invite 1 Friend (Required for Withdrawal)</strong>
-            <div class="sub" id="inviteStatusText">Current Invites: 0 • Har invite par +500 Coins</div>
-          </div>
-          <button class="btn btn-green" onclick="shareInvite()">Invite Friend Now</button>
+      <div class="card">
+        <h3>Stock / Crypto Market Trading Game</h3>
+        <div id="marketPriceLabel" class="sub" style="color:#fbbf24; font-weight:700;">Market Index: 100.00</div>
+        <select id="tradeAsset">
+          <option value="GAME">GAME Coin</option>
+          <option value="INR">INR (₹)</option>
+          <option value="USDT">USDT</option>
+          <option value="BTC">BTC</option>
+          <option value="ETH">ETH</option>
+          <option value="SOL">SOL</option>
+        </select>
+        <input id="tradeStakeInput" type="number" step="any" value="10" placeholder="Trade amount" />
+        <div class="row-2">
+          <button class="btn btn-green" onclick="playTrade('UP')">BUY / UP 📈</button>
+          <button class="btn btn-red" onclick="playTrade('DOWN')">SELL / DOWN 📉</button>
         </div>
+      </div>
 
-        <div class="list-item" style="flex-direction:column; align-items:stretch;">
-          <div>
-            <strong>Sponsor Channel Task</strong>
-            <div class="sub">Channel: @free_mining_Crypto1 (+150)</div>
-          </div>
-          <button class="btn btn-dark" onclick="openLink('https://t.me/free_mining_Crypto1')">1. Join Sponsor Channel</button>
-          <button id="sponsorTaskBtn" class="btn btn-green" onclick="claimTask('sponsor')">Claim Sponsor Task</button>
-        </div>
-
-        <div class="list-item" style="flex-direction:column; align-items:stretch;">
-          <div>
-            <strong>Extra Partner Task</strong>
-            <div class="sub">Join channel &amp; claim reward (+250)</div>
-          </div>
-          <button class="btn btn-dark" onclick="openLink('https://t.me/free_mining_Crypto1')">1. Open Channel</button>
-          <button id="extraTaskBtn" class="btn btn-green" onclick="claimTask('extra')">Claim Extra Task</button>
-        </div>
-
-        <div class="list-item" style="flex-direction:column; align-items:stretch;">
-          <div>
-            <strong>Milestone Task</strong>
-            <div class="sub">Reach 500 coins balance (+300)</div>
-          </div>
-          <button id="milestoneBtn" class="btn btn-green" onclick="claimTask('milestone')">Claim 500-Coin Bonus</button>
-        </div>
+      <div class="card">
+        <h3>Ads &amp; Daily Bonus</h3>
+        <button class="btn btn-orange" onclick="openAdSlot()">1. Open Sponsor / Ad</button>
+        <button class="btn btn-green" onclick="claimAdReward()">2. Claim Ad Reward (+100 Mining Coins)</button>
+        <button class="btn btn-blue" onclick="claimDaily()">Claim Daily Bonus (+150 Mining Coins)</button>
       </div>
     </div>
 
-    <!-- TAB 3: MENU (PLANS ₹29–₹499 & LEVEL UPGRADES) -->
+    <!-- TAB 3: SWAP & BUY (ALL-TO-ALL EXCHANGE + ₹100–₹50,000 DEPOSIT) -->
     <div id="tab-menu" class="tab-page">
       <div class="card">
-        <h3>Subscription Plans (₹29 – ₹499)</h3>
-        <div class="sub">Auto-mining speed, tap power &amp; instant coins boost karein.</div>
-
-        <div class="list-item">
-          <div>
-            <strong>Bronze Miner • ₹29 (~0.35 USDT)</strong>
-            <div class="sub">+600 Coins • +250/hr Auto • +1 Tap (15d)</div>
-          </div>
-          <button class="pill-btn" onclick="buyPlan('bronze')">Buy ₹29</button>
+        <h3>All-to-All Coin &amp; Currency Exchange</h3>
+        <div class="sub">INR, USDT, GAME, BTC, ETH, SOL — kisi bhi coin ko kisi mein bhi exchange karein.</div>
+        <div class="row-2">
+          <select id="swapFrom">
+            <option value="INR">From: INR</option>
+            <option value="USDT">From: USDT</option>
+            <option value="GAME">From: GAME</option>
+            <option value="BTC">From: BTC</option>
+            <option value="ETH">From: ETH</option>
+            <option value="SOL">From: SOL</option>
+          </select>
+          <select id="swapTo">
+            <option value="USDT">To: USDT</option>
+            <option value="INR">To: INR</option>
+            <option value="GAME">To: GAME</option>
+            <option value="BTC">To: BTC</option>
+            <option value="ETH">To: ETH</option>
+            <option value="SOL">To: SOL</option>
+          </select>
         </div>
-
-        <div class="list-item">
-          <div>
-            <strong>Silver Rig • ₹79 (~0.95 USDT)</strong>
-            <div class="sub">+1800 Coins • +600/hr Auto • +2 Tap (30d)</div>
-          </div>
-          <button class="pill-btn" onclick="buyPlan('silver')">Buy ₹79</button>
-        </div>
-
-        <div class="list-item">
-          <div>
-            <strong>Gold Turbo • ₹149 (~1.8 USDT)</strong>
-            <div class="sub">+4000 Coins • +1200/hr Auto • +3 Tap (30d)</div>
-          </div>
-          <button class="pill-btn" onclick="buyPlan('gold')">Buy ₹149</button>
-        </div>
-
-        <div class="list-item">
-          <div>
-            <strong>Platinum Pro • ₹249 (~3 USDT)</strong>
-            <div class="sub">+7500 Coins • +2500/hr Auto • +5 Tap (30d)</div>
-          </div>
-          <button class="pill-btn" onclick="buyPlan('platinum')">Buy ₹249</button>
-        </div>
-
-        <div class="list-item">
-          <div>
-            <strong>Diamond VIP • ₹499 (~6 USDT)</strong>
-            <div class="sub">+18000 Coins • +6000/hr Auto • +10 Tap (30d)</div>
-          </div>
-          <button class="pill-btn" onclick="buyPlan('diamond')">Buy ₹499</button>
-        </div>
+        <input id="swapAmountInput" type="number" step="any" value="100" placeholder="Amount to exchange" />
+        <button class="btn btn-blue" onclick="executeSwap()">Exchange Now</button>
       </div>
 
       <div class="card">
-        <h3>Level &amp; Auto-Mining Upgrades</h3>
-        <div class="list-item">
-          <div>
-            <strong id="levelCardTitle">Account Level Up (Lv. 1)</strong>
-            <div class="sub" id="levelCardSub">+150/hr Auto +1 Tap • Cost: 500</div>
-          </div>
-          <button id="levelCardBtn" class="pill-btn" onclick="buyUpgrade('level')">500</button>
-        </div>
-
-        <div class="list-item">
-          <div>
-            <strong id="rigTitle">Auto Mining Rig (Lv. 1)</strong>
-            <div class="sub" id="rigSub">+120/hr Auto • Cost: 200</div>
-          </div>
-          <button id="rigBtn" class="pill-btn pill-blue" onclick="buyUpgrade('rig')">200</button>
-        </div>
-
-        <div class="list-item">
-          <div>
-            <strong id="tapUpTitle">Multitap Boost (Lv. 1)</strong>
-            <div class="sub" id="tapUpSub">+1 Tap Power • Cost: 150</div>
-          </div>
-          <button id="tapUpBtn" class="pill-btn pill-blue" onclick="buyUpgrade('multitap')">150</button>
-        </div>
-
-        <div class="list-item">
-          <div>
-            <strong id="energyTitle">Energy Limit (Lv. 1)</strong>
-            <div class="sub" id="energySub">Max Energy: 100 • Cost: 150</div>
-          </div>
-          <button id="energyBtn" class="pill-btn pill-blue" onclick="buyUpgrade('energy')">150</button>
-        </div>
+        <h3>Deposit (₹100 – ₹50,000 • 1:1 GAME Coin)</h3>
+        <div class="sub">₹100 se ₹50,000 tak deposit karein (₹100 = 100 GAME Coins). 5-minute browser pay open hoga.</div>
+        <input id="coinBuyInrInput" type="number" min="100" max="50000" value="100" placeholder="Enter ₹ (₹100 to ₹50,000)" />
+        <select id="depositAssetSelect">
+          <option value="GAME">Credit as GAME Coins (1:1)</option>
+          <option value="INR">Credit as INR Balance</option>
+          <option value="USDT">Credit as USDT</option>
+        </select>
+        <button class="btn btn-green" onclick="buyCoinsDirect()">Create 5-Min Browser Deposit</button>
       </div>
     </div>
 
-    <!-- TAB 4: WALLET (DEPOSIT & WITHDRAW) -->
+    <!-- TAB 4: WALLET (WITHDRAW ANY COIN/CRYPTO + INR • ₹110–₹50,000 • 3% FEE) -->
     <div id="tab-wallet" class="tab-page">
       <div class="card">
-        <h3>Deposit (INR &amp; Crypto)</h3>
-        <div class="sub">Pay via UPI, Bank/IMPS, Cards/Wallets ya USDT, BTC, BNB &amp; TRX.</div>
-
-        <div class="row-2">
-          <button id="modeInrBtn" class="btn btn-blue" onclick="setMethodMode('inr')">INR (UPI / Bank / All)</button>
-          <button id="modeCryptoBtn" class="btn btn-orange" onclick="setMethodMode('crypto')">USDT / Crypto</button>
-        </div>
-
-        <select id="cryptoSelect" onchange="updatePaymentBox()" style="display:none;">
-          <option value="USDT (BEP20)">USDT (BEP20)</option>
-          <option value="USDT (TRC20)">USDT (TRC20)</option>
-          <option value="BTC (Bitcoin)">BTC (Bitcoin)</option>
-          <option value="BNB (BEP20)">BNB (BEP20)</option>
-          <option value="TRX (TRON)">TRX (TRON)</option>
-        </select>
-
-        <div id="paymentDetails" class="addr-box">
-          UPI ID: <strong>80001234@nyes</strong>
-        </div>
-
-        <button class="btn btn-dark" onclick="copyPaymentInfo()">Copy Address / UPI ID</button>
-        <input id="depAmount" type="number" step="any" value="29" placeholder="Amount (29, 79, 149, 249, 499)" />
-        <input id="depTxRef" type="text" placeholder="Enter UTR / Transaction ID / Hash (TXID)" />
-        <button class="btn btn-green" onclick="submitDeposit()">Submit Deposit Proof</button>
-      </div>
-
-      <div class="card">
-        <h3>Reward Pool &amp; Withdraw</h3>
+        <h3>Withdraw Any Coin or INR (₹110–₹50,000 • 3% Fee)</h3>
         <div id="wdRuleBanner" class="sub" style="color:#fbbf24; font-weight:600; margin-bottom:6px;">
           Withdrawal Condition: Kam se kam 1 Invite zaroori hai (Abhi: 0 Invites)
         </div>
-        <div class="sub">20% of received sponsor/ad revenue goes to the user reward pool. Payouts depend on funded pool balance &amp; rules.</div>
-        <input id="withdrawAddr" type="text" placeholder="Enter wallet address / UPI ID" />
-        <input id="withdrawAmt" type="number" step="any" placeholder="Withdraw coins amount" />
-        <button id="withdrawBtn" class="btn btn-blue" onclick="submitWithdraw()">Request Withdrawal</button>
+        <select id="withdrawAsset">
+          <option value="INR">INR (Bank / UPI)</option>
+          <option value="USDT">USDT (Crypto Wallet)</option>
+          <option value="GAME">GAME Coin</option>
+          <option value="BTC">BTC (Crypto Wallet)</option>
+          <option value="ETH">ETH (Crypto Wallet)</option>
+          <option value="SOL">SOL (Crypto Wallet)</option>
+        </select>
+        <input id="withdrawAccount" type="text" placeholder="Bank Acc + IFSC / UPI ID / Crypto Wallet Address" />
+        <input id="withdrawAmtInput" type="number" step="any" value="110" placeholder="Amount to withdraw" />
+        <button class="btn btn-blue" onclick="submitWithdraw()">Withdraw (3% Fee Applied)</button>
+      </div>
+
+      <div class="card">
+        <h3>Browser Payments &amp; Records</h3>
+        <button class="btn btn-orange" onclick="openExternalBrowser('https://ajayk787401-design.github.io/miner-frontend/payments.html')">
+          Open Browser Panel
+        </button>
       </div>
     </div>
   </div>
@@ -402,12 +378,12 @@
       <span>Home</span>
     </button>
     <button id="nav-task" class="nav-btn" onclick="switchTab('task')">
-      <span class="nav-icon">✅</span>
-      <span>Task</span>
+      <span class="nav-icon">🎮</span>
+      <span>Game</span>
     </button>
     <button id="nav-menu" class="nav-btn" onclick="switchTab('menu')">
-      <span class="nav-icon">📋</span>
-      <span>Menu</span>
+      <span class="nav-icon">🔄</span>
+      <span>Swap</span>
     </button>
     <button id="nav-wallet" class="nav-btn" onclick="switchTab('wallet')">
       <span class="nav-icon">👛</span>
@@ -417,8 +393,10 @@
 
   <script>
     const BACKEND_URL = "https://miner-backend2.onrender.com";
+    const FRONTEND_BASE = "https://ajayk787401-design.github.io/miner-frontend";
     const BOT_USERNAME = "crypto2027mine_bot";
-    const UPI_ID = "80001234@nyes";
+    const AD_LINK_URL = "https://t.me/free_mining_Crypto1";
+
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
@@ -428,31 +406,24 @@
     const urlParams = new URLSearchParams(window.location.search);
     const startParam = tg?.initDataUnsafe?.start_param || urlParams.get("ref") || "";
 
-    const CRYPTO_ADDRS = {
-      "USDT (BEP20)": "USDT (BEP20): 0x3478510a2b00a16992aea43b3e4c2061fa0f9f3c",
-      "USDT (TRC20)": "USDT (TRC20): TYourTRC20AddressHere",
-      "BTC (Bitcoin)": "BTC (Bitcoin): bc1YourBitcoinAddressHere",
-      "BNB (BEP20)": "BNB (BEP20): 0x3478510a2b00a16992aea43b3e4c2061fa0f9f3c",
-      "TRX (TRON)": "TRX (TRON): TYourTronAddressHere"
-    };
-
-    let payMode = "inr";
+    const nowInit = Date.now();
     let state = {
       telegram_id: tg?.initDataUnsafe?.user?.id || 7579261395,
       username: tg?.initDataUnsafe?.user?.first_name || "Crypto mining Free",
-      coins: 100,
+      mining_coins: 100,
+      balances: { INR: 0, USDT: 0, GAME: 0, BTC: 0, ETH: 0, SOL: 0 },
       energy: 100,
       max_energy: 100,
       level: 1,
-      profit_per_hour: 60,
+      profit_per_hour: 20,
       tap_power: 1,
-      inr_balance: 0,
-      plan_name: "Free",
       rig_lv: 1,
-      tap_lv: 1,
-      energy_lv: 1,
-      invites: 0
+      invites: 0,
+      mining_active: true,
+      mining_end_at: nowInit + 12 * 60 * 60 * 1000
     };
+    let openBetsList = [];
+    let currentMarketPrice = 100.0;
 
     function getInviteLink() {
       return `https://t.me/${BOT_USERNAME}?start=ref_${state.telegram_id}`;
@@ -463,24 +434,34 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3000);
     }
 
     function openLink(url) {
       if (tg && tg.openTelegramLink && url.startsWith("https://t.me/")) {
         tg.openTelegramLink(url);
-      } else if (tg && tg.openLink) {
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
+    function openExternalBrowser(url) {
+      if (tg && tg.openLink) {
         tg.openLink(url);
       } else {
         window.open(url, "_blank");
       }
     }
 
+    function openAdSlot() {
+      openExternalBrowser(AD_LINK_URL);
+      showToast("Ad khul gaya! Wapas aakar Claim Ad Reward dabayein.");
+    }
+
     function shareInvite() {
       const link = getInviteLink();
-      const text = encodeURIComponent("Join Crypto2027 Auto-Miner & earn free coins automatically!");
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`;
-      openLink(shareUrl);
+      const text = encodeURIComponent("Join Crypto2027 Multi-Coin Miner & Bet/Swap Game!");
+      openLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`);
     }
 
     function copyInvite() {
@@ -496,83 +477,94 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function formatRemaining(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${h}h ${m}m ${s}s`;
+    }
+
+    function renderBalancesGrid() {
+      const b = state.balances || {};
+      const keys = ["INR", "USDT", "GAME", "BTC", "ETH", "SOL"];
+      document.getElementById("balancesGrid").innerHTML = keys.map((k) => `
+        <div class="bal-box">
+          <div class="bal-sym">${k}</div>
+          <div class="bal-num">${b[k] ?? 0}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderOpenBets() {
+      const box = document.getElementById("openBetsBox");
+      if (!openBetsList.length) {
+        box.innerHTML = `<div class="sub">Abhi koi open bet nahi hai. Kisi bhi coin se naya bet banayein.</div>`;
+        return;
+      }
+      box.innerHTML = openBetsList.map((betItem) => `
+        <div class="list-item">
+          <div>
+            <strong>Bet #${betItem.id} • ${betItem.stake} ${betItem.asset}</strong>
+            <div class="sub">By ${betItem.creator_name} (${betItem.creator_id})</div>
+          </div>
+          <button class="pill-btn" onclick="joinBet(${betItem.id})">Challenge</button>
+        </div>
+      `).join("");
+    }
+
     function renderUI() {
+      const remMs = Math.max(0, (state.mining_end_at || 0) - Date.now());
+      const isRunning = Boolean(state.mining_active && remMs > 0);
+
       document.getElementById("userLabel").textContent = `User: ${state.username} (${state.telegram_id})`;
-      document.getElementById("coinsVal").textContent = Number(state.coins).toFixed(2);
-      document.getElementById("energyLabel").textContent = `Energy: ${Math.floor(state.energy)} / ${state.max_energy}`;
-      document.getElementById("walletSub").textContent = `Wallet: ₹${state.inr_balance} • Plan: ${state.plan_name} • Invites: ${state.invites}`;
+      document.getElementById("miningCoinsVal").textContent = Number(state.mining_coins).toFixed(2);
+      document.getElementById("marketPriceLabel").textContent = `Market Index: ${Number(currentMarketPrice).toFixed(2)}`;
+
       document.getElementById("levelVal").textContent = `Lv. ${state.level}`;
       document.getElementById("pphVal").textContent = `+${state.profit_per_hour}/hr`;
       document.getElementById("tapVal").textContent = `+${state.tap_power}`;
 
-      const lvlCost = 500 * state.level;
-      document.getElementById("quickLevelBtn").textContent = `Upgrade Level (+150/hr & +1 Tap) • ${lvlCost} Coins`;
-      document.getElementById("levelCardTitle").textContent = `Account Level Up (Lv. ${state.level})`;
-      document.getElementById("levelCardSub").textContent = `+150/hr Auto +1 Tap • Cost: ${lvlCost}`;
-      document.getElementById("levelCardBtn").textContent = lvlCost;
+      const badge = document.getElementById("miningTimerBadge");
+      const startBtn = document.getElementById("startMiningBtn");
+      if (isRunning) {
+        badge.textContent = `12h Mining Left: ${formatRemaining(remMs)}`;
+        badge.style.color = "#93c5fd";
+        startBtn.style.display = "none";
+      } else {
+        badge.textContent = `12h Session Complete — Start Mining Required!`;
+        badge.style.color = "#fca5a5";
+        startBtn.style.display = "block";
+      }
 
-      const rigCost = 200 * state.rig_lv;
-      document.getElementById("rigTitle").textContent = `Auto Mining Rig (Lv. ${state.rig_lv})`;
-      document.getElementById("rigSub").textContent = `+120/hr Auto • Cost: ${rigCost}`;
-      document.getElementById("rigBtn").textContent = rigCost;
-
-      const tapCost = 150 * state.tap_lv;
-      document.getElementById("tapUpTitle").textContent = `Multitap Boost (Lv. ${state.tap_lv})`;
-      document.getElementById("tapUpSub").textContent = `+1 Tap Power • Cost: ${tapCost}`;
-      document.getElementById("tapUpBtn").textContent = tapCost;
-
-      const enCost = 150 * state.energy_lv;
-      document.getElementById("energyTitle").textContent = `Energy Limit (Lv. ${state.energy_lv})`;
-      document.getElementById("energySub").textContent = `Max Energy: ${state.max_energy} • Cost: ${enCost}`;
-      document.getElementById("energyBtn").textContent = enCost;
-
+      document.getElementById("quickLevelBtn").textContent = `Level Up (+20/hr Slow) • ${600 * state.level} Coins`;
       document.getElementById("inviteLinkBox").textContent = getInviteLink();
-      document.getElementById("inviteStatusText").textContent = `Current Invites: ${state.invites} • Har invite par +500 Coins`;
 
       const wdBanner = document.getElementById("wdRuleBanner");
       if (state.invites >= 1) {
         wdBanner.style.color = "#34d399";
-        wdBanner.textContent = `Withdrawal Unlocked! (${state.invites} Invites completed)`;
+        wdBanner.textContent = `Withdrawal Unlocked! (${state.invites} Invites • ₹110–₹50,000 Eq. • 3% Fee)`;
       } else {
         wdBanner.style.color = "#fbbf24";
         wdBanner.textContent = `Withdrawal Condition: Kam se kam 1 Invite zaroori hai (Abhi: 0 Invites)`;
       }
+
+      renderBalancesGrid();
+      renderOpenBets();
     }
 
-    // Live auto-mining ticker every second
     setInterval(() => {
-      if (state.profit_per_hour > 0) {
-        state.coins += state.profit_per_hour / 3600;
+      const now = Date.now();
+      if (state.mining_active && now < state.mining_end_at && state.profit_per_hour > 0) {
+        state.mining_coins += state.profit_per_hour / 3600;
+      } else {
+        state.mining_active = false;
       }
       if (state.energy < state.max_energy) {
-        state.energy = Math.min(state.max_energy, state.energy + 0.5);
+        state.energy = Math.min(state.max_energy, state.energy + 0.4);
       }
       renderUI();
     }, 1000);
-
-    function setMethodMode(mode) {
-      payMode = mode;
-      document.getElementById("cryptoSelect").style.display = mode === "crypto" ? "block" : "none";
-      updatePaymentBox();
-    }
-
-    function updatePaymentBox() {
-      const box = document.getElementById("paymentDetails");
-      if (payMode === "inr") {
-        box.innerHTML = `UPI ID: <strong>${UPI_ID}</strong>`;
-      } else {
-        const coin = document.getElementById("cryptoSelect").value;
-        box.textContent = CRYPTO_ADDRS[coin] || coin;
-      }
-    }
-
-    function copyPaymentInfo() {
-      const txt = payMode === "inr"
-        ? UPI_ID
-        : (document.getElementById("paymentDetails").textContent.split(": ")[1] || "");
-      navigator.clipboard?.writeText(txt.trim());
-      showToast("Copied!");
-    }
 
     async function apiPost(path, payload) {
       const res = await fetch(`${BACKEND_URL}${path}`, {
@@ -588,6 +580,8 @@
         const data = await apiPost("/api/state", { ref: startParam });
         if (data && data.user) {
           state = { ...state, ...data.user };
+          if (Array.isArray(data.openBets)) openBetsList = data.openBets;
+          if (typeof data.marketPrice === "number") currentMarketPrice = data.marketPrice;
           renderUI();
         }
       } catch (_) {
@@ -595,12 +589,19 @@
       }
     }
 
+    async function startMining12h() {
+      const data = await apiPost("/api/start-mining", {});
+      showToast(data.message || "12h mining started");
+      if (data.user) state = { ...state, ...data.user };
+      renderUI();
+    }
+
     async function handleTap() {
       if (state.energy < state.tap_power) {
         showToast("Energy kam hai!");
         return;
       }
-      state.coins += state.tap_power;
+      state.mining_coins += state.tap_power;
       state.energy -= state.tap_power;
       renderUI();
       try {
@@ -612,65 +613,85 @@
       } catch (_) {}
     }
 
+    async function convertMining(targetAsset) {
+      const data = await apiPost("/api/convert-mining", { batches: 1, targetAsset });
+      showToast(data.message || "Converted!");
+      if (data.user) state = { ...state, ...data.user };
+      renderUI();
+    }
+
+    async function executeSwap() {
+      const fromAsset = document.getElementById("swapFrom").value;
+      const toAsset = document.getElementById("swapTo").value;
+      const amount = Number(document.getElementById("swapAmountInput").value || 0);
+      const data = await apiPost("/api/swap", { fromAsset, toAsset, amount });
+      showToast(data.message || "Swap completed");
+      if (data.user) state = { ...state, ...data.user };
+      renderUI();
+    }
+
+    async function createBet() {
+      const asset = document.getElementById("betAsset").value;
+      const stake = Number(document.getElementById("betStakeInput").value || 0);
+      const data = await apiPost("/api/bet/create", { asset, stake });
+      showToast(data.message || "Bet updated");
+      if (data.user) state = { ...state, ...data.user };
+      if (Array.isArray(data.openBets)) openBetsList = data.openBets;
+      renderUI();
+    }
+
+    async function joinBet(betId) {
+      const data = await apiPost("/api/bet/join", { betId });
+      showToast(data.message || "Bet settled");
+      if (data.user) state = { ...state, ...data.user };
+      if (Array.isArray(data.openBets)) openBetsList = data.openBets;
+      renderUI();
+    }
+
+    async function playTrade(direction) {
+      const asset = document.getElementById("tradeAsset").value;
+      const stake = Number(document.getElementById("tradeStakeInput").value || 0);
+      const data = await apiPost("/api/trade-game", { asset, direction, stake });
+      showToast(data.message || "Trade executed");
+      if (data.user) state = { ...state, ...data.user };
+      if (typeof data.marketPrice === "number") currentMarketPrice = data.marketPrice;
+      renderUI();
+    }
+
+    async function claimAdReward() {
+      const data = await apiPost("/api/watch-ad", { adSlot: "sponsor_ad" });
+      showToast(data.message || "Ad reward claimed");
+      if (data.user) state = { ...state, ...data.user };
+      renderUI();
+    }
+
     async function claimDaily() {
-      try {
-        const data = await apiPost("/api/claim-daily", {});
-        showToast(data.message || "Daily bonus updated");
-        if (data.user) state = { ...state, ...data.user };
-        renderUI();
-      } catch (e) {
-        showToast("Error claiming daily bonus");
-      }
-    }
-
-    async function claimTask(taskType) {
-      try {
-        const data = await apiPost("/api/claim-task", { taskType });
-        showToast(data.message || "Task updated");
-        if (data.user) state = { ...state, ...data.user };
-        renderUI();
-      } catch (e) {
-        showToast("Error claiming task");
-      }
-    }
-
-    async function buyPlan(planId) {
-      try {
-        const data = await apiPost("/api/buy-plan", { planId });
-        showToast(data.message || "Plan status updated");
-        if (data.user) state = { ...state, ...data.user };
-        renderUI();
-      } catch (e) {
-        showToast("Error buying plan");
-      }
+      const data = await apiPost("/api/claim-daily", {});
+      showToast(data.message || "Daily bonus updated");
+      if (data.user) state = { ...state, ...data.user };
+      renderUI();
     }
 
     async function buyUpgrade(upgradeType) {
-      try {
-        const data = await apiPost("/api/upgrade", { upgradeType });
-        showToast(data.message || "Upgrade updated");
-        if (data.user) state = { ...state, ...data.user };
-        renderUI();
-      } catch (e) {
-        showToast("Error upgrading");
-      }
+      const data = await apiPost("/api/upgrade", { upgradeType });
+      showToast(data.message || "Upgrade updated");
+      if (data.user) state = { ...state, ...data.user };
+      renderUI();
     }
 
-    async function submitDeposit() {
-      const amount = Number(document.getElementById("depAmount").value || 0);
-      const tx_ref = document.getElementById("depTxRef").value.trim();
-      const currency = payMode === "inr" ? "INR" : document.getElementById("cryptoSelect").value;
-      if (!amount || !tx_ref) {
-        showToast("Amount aur UTR/TXID dalein");
+    async function buyCoinsDirect() {
+      const amountInr = Number(document.getElementById("coinBuyInrInput").value || 0);
+      const creditAsset = document.getElementById("depositAssetSelect").value;
+      if (amountInr < 100 || amountInr > 50000) {
+        showToast("₹100 se ₹50,000 ke beech amount dalein");
         return;
       }
-      try {
-        const data = await apiPost("/api/deposit", { method: payMode, currency, amount, tx_ref });
-        showToast(data.message || "Deposit submitted");
-        document.getElementById("depTxRef").value = "";
-      } catch (e) {
-        showToast("Deposit submit error");
+      const data = await apiPost("/api/create-deposit-order", { amountInr, creditAsset });
+      if (!data || !data.ok || !data.order) {
+        showToast(data?.message || "Payment link nahi ban paya");
+        return;
       }
+      openExternalBrowser(`${FRONTEND_BASE}/pay.html?order=${encodeURIComponent(data.order.orderId)}`);
     }
 
     async function submitWithdraw() {
@@ -678,20 +699,18 @@
         showToast("Withdrawal ke liye kam se kam 1 friend invite karein!");
         return;
       }
-      const address = document.getElementById("withdrawAddr").value.trim();
-      const amount = Number(document.getElementById("withdrawAmt").value || 0);
-      if (!address || !amount) {
-        showToast("Wallet address aur amount dalein");
+      const asset = document.getElementById("withdrawAsset").value;
+      const accountDetails = document.getElementById("withdrawAccount").value.trim();
+      const amount = Number(document.getElementById("withdrawAmtInput").value || 0);
+
+      if (!accountDetails || amount <= 0) {
+        showToast("Address/Account aur valid amount dalein");
         return;
       }
-      try {
-        const data = await apiPost("/api/withdraw", { address, amount });
-        showToast(data.message || "Withdraw request sent");
-        if (data.user) state = { ...state, ...data.user };
-        renderUI();
-      } catch (e) {
-        showToast("Withdraw error");
-      }
+      const data = await apiPost("/api/withdraw", { asset, accountDetails, amount });
+      showToast(data.message || "Withdrawal submitted");
+      if (data.user) state = { ...state, ...data.user };
+      renderUI();
     }
 
     renderUI();
