@@ -3,570 +3,601 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Crypto2027 Mine</title>
+  <title>Crypto2027 Mining</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; user-select: none; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
     body {
       margin: 0;
-      background: linear-gradient(160deg, #0d1117, #161b22);
-      color: #fff;
-      min-height: 100vh;
+      background: #0b0f17;
+      color: #ffffff;
+      padding: 12px 12px 86px 12px;
       display: flex;
       justify-content: center;
-      padding: 14px;
     }
-    .app { width: 100%; max-width: 440px; padding-bottom: 24px; }
+    .app { width: 100%; max-width: 460px; }
     .card {
-      background: #1c2330;
-      border: 1px solid #2d3748;
-      border-radius: 14px;
+      background: #151c28;
+      border: 1px solid #253044;
+      border-radius: 16px;
       padding: 14px;
-      margin-bottom: 12px;
-    }
-    .sponsor-banner {
-      background: linear-gradient(120deg, #1e293b, #172554);
-      border: 1px solid #3b82f6;
-      border-radius: 14px;
-      padding: 12px 14px;
       margin-bottom: 12px;
     }
     .badge {
       display: inline-block;
+      background: #1d4ed8;
+      color: #dbeafe;
       font-size: 10px;
-      font-weight: bold;
-      text-transform: uppercase;
-      background: #2563eb;
-      color: #fff;
-      padding: 2px 7px;
+      font-weight: 700;
+      padding: 3px 8px;
       border-radius: 999px;
+      letter-spacing: 0.5px;
       margin-bottom: 6px;
     }
-    .stats-row {
+    h2, h3 { margin: 0 0 6px 0; font-size: 16px; }
+    .sub { font-size: 12px; color: #9fb0c7; line-height: 1.4; }
+    .coins { font-size: 32px; font-weight: 800; color: #fbbf24; margin: 6px 0; }
+    .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 10px;
+      margin-top: 10px;
     }
-    .mini-box {
-      background: #131822;
-      border: 1px solid #2a3446;
-      border-radius: 10px;
+    .stat-box {
+      background: #0e141f;
+      border: 1px solid #222d40;
+      border-radius: 12px;
       padding: 8px;
       text-align: center;
     }
-    .mini-label { font-size: 11px; color: #9fb0c7; }
-    .mini-val { font-size: 14px; font-weight: bold; color: #ffd54f; margin-top: 2px; }
-    .balance { font-size: 28px; font-weight: bold; color: #ffd54f; margin: 4px 0; }
-    .energy { font-size: 13px; color: #9fb0c7; }
-    .msg { font-size: 13px; margin-top: 8px; min-height: 18px; color: #6ee7b7; }
-    .msg.err { color: #fca5a5; }
-    .mine-wrap { display: flex; justify-content: center; margin: 16px 0; }
-    .mine-btn {
-      width: 170px;
-      height: 170px;
+    .stat-label { font-size: 10px; color: #8fa2bd; }
+    .stat-val { font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .tap-wrap { display: flex; justify-content: center; margin: 16px 0 8px 0; }
+    .tap-btn {
+      width: 190px;
+      height: 190px;
       border-radius: 50%;
-      border: 4px solid #fbbf24;
-      background: radial-gradient(circle at 30% 30%, #fde047, #d97706);
+      border: 6px solid #f59e0b;
+      background: radial-gradient(circle at 35% 30%, #fde047, #eab308 65%, #b45309 100%);
       color: #111827;
       font-size: 18px;
-      font-weight: bold;
+      font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.35);
     }
-    .mine-btn:active { transform: scale(0.96); }
+    .tap-btn:active { transform: scale(0.96); }
     .btn {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border: none;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: bold;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
+      color: #fff;
       margin-top: 8px;
     }
-    .btn-green { background: #16a34a; color: #fff; }
-    .btn-blue { background: #2563eb; color: #fff; }
-    .btn-amber { background: #d97706; color: #fff; }
-    .btn-gray { background: #334155; color: #fff; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .upgrade-item, .task-item, .plan-item {
-      background: #131822;
-      border: 1px solid #2a3446;
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 8px;
-    }
-    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .item-title { font-size: 14px; font-weight: bold; }
-    .item-sub { font-size: 12px; color: #9fb0c7; margin-top: 4px; }
-    .addr-box {
-      background: #0b1120;
-      border: 1px dashed #3b82f6;
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 12px;
-      color: #93c5fd;
-      word-break: break-all;
-      margin-top: 8px;
-      user-select: text;
-    }
-    .qr-box {
-      background: #ffffff;
-      color: #111827;
-      border-radius: 12px;
-      padding: 10px;
-      margin-top: 8px;
-      text-align: center;
-    }
-    .qr-box img {
-      width: 185px;
-      max-width: 100%;
-      height: auto;
-      border-radius: 8px;
-      display: block;
-      margin: 0 auto 6px auto;
-    }
-    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-blue { background: #2563eb; }
+    .btn-green { background: #16a34a; }
+    .btn-orange { background: #ea580c; }
+    .btn-dark { background: #253044; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     input, select {
       width: 100%;
       padding: 10px;
       border-radius: 10px;
-      border: 1px solid #334155;
-      background: #0f172a;
+      border: 1px solid #2d3a52;
+      background: #0d131d;
       color: #fff;
+      font-size: 13px;
       margin-top: 8px;
     }
-    h3 { margin: 0 0 6px 0; font-size: 16px; }
+    .addr-box {
+      background: #0d131d;
+      border: 1px dashed #3b4b68;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      word-break: break-all;
+      margin-top: 8px;
+      color: #e2e8f0;
+    }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #0e141f;
+      border: 1px solid #222d40;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .pill-btn {
+      background: #ea580c;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-blue { background: #2563eb; }
+    .toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      z-index: 999;
+      display: none;
+      max-width: 90%;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #111827;
+      border-top: 1px solid #253044;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px env(safe-area-inset-bottom, 6px) 4px;
+      z-index: 100;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #8fa2bd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: #fbbf24;
+      background: #1c2638;
+    }
+    .nav-icon { font-size: 16px; line-height: 1; }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
   </style>
 </head>
 <body>
+  <div id="toast" class="toast"></div>
+
   <div class="app">
-    <div class="sponsor-banner">
-      <div class="badge">Sponsored Slot</div>
-      <div class="item-title">Official Mining & Updates Channel</div>
-      <div class="item-sub">Join @free_mining_Crypto1 for tasks, campaigns & 20% sponsor reward pool updates.</div>
-      <button class="btn btn-blue" onclick="openChannel()">Open Sponsor Channel</button>
-    </div>
-
-    <div class="card">
-      <div id="userInfo" class="energy">Loading profile...</div>
-      <div class="balance" id="balance">0</div>
-      <div class="energy" id="energy">Energy: 0 / 100</div>
-      <div class="energy" id="walletBalLine" style="color:#6ee7b7;margin-top:4px;">Deposit Wallet: ₹0 • Plan: Free</div>
-      <div class="stats-row" style="margin-top:10px;">
-        <div class="mini-box">
-          <div class="mini-label">LEVEL</div>
-          <div class="mini-val" id="levelVal">Lv. 1</div>
-        </div>
-        <div class="mini-box">
-          <div class="mini-label">PROFIT / HR</div>
-          <div class="mini-val" id="profitVal">+0/hr</div>
-        </div>
-        <div class="mini-box">
-          <div class="mini-label">TAP POWER</div>
-          <div class="mini-val" id="tapPowerVal">+1</div>
-        </div>
-      </div>
-      <div class="msg" id="msg"></div>
-    </div>
-
-    <div class="mine-wrap">
-      <button class="mine-btn" id="tapBtn" onclick="handleTap()">TAP TO MINE</button>
-    </div>
-
-    <div class="card">
-      <h3>Deposit (INR & Crypto)</h3>
-      <div class="item-sub">Pay via UPI, Bank/IMPS, Cards/Wallets ya USDT, BTC, BNB & TRX.</div>
-      <div class="tab-row">
-        <button class="btn btn-blue" style="margin-top:0;" onclick="setPayMode('INR')">INR (UPI / Bank / All)</button>
-        <button class="btn btn-amber" style="margin-top:0;" onclick="setPayMode('CRYPTO')">USDT / Crypto</button>
+    <!-- TAB 1: HOME -->
+    <div id="tab-home" class="tab-page active">
+      <div class="card" style="background: linear-gradient(135deg, #172554, #151c28); border-color: #2563eb;">
+        <div class="badge">SPONSORED SLOT</div>
+        <h3>Official Mining &amp; Updates Channel</h3>
+        <div class="sub">Join @free_mining_Crypto1 for tasks, campaigns &amp; 20% sponsor reward pool updates.</div>
+        <button class="btn btn-blue" onclick="openLink('https://t.me/free_mining_Crypto1')">Open Sponsor Channel</button>
       </div>
 
-      <div id="inrSection">
-        <select id="inrMethodSelect">
-          <option value="UPI (GPay / PhonePe / Paytm / Navi)">UPI (GPay / PhonePe / Paytm / Navi)</option>
-          <option value="IMPS / NEFT / Bank Transfer">IMPS / NEFT / Bank Transfer</option>
-          <option value="Debit / Credit Card / NetBanking">Debit / Credit Card / NetBanking</option>
-          <option value="Paytm / Amazon Pay / Mobikwik Wallet">Paytm / Amazon Pay / Mobikwik Wallet</option>
+      <div class="card">
+        <div class="sub" id="userLabel">User: Guest</div>
+        <div class="coins" id="coinsVal">0</div>
+        <div class="sub" id="energyLabel">Energy: 100 / 100</div>
+        <div class="sub" style="color:#34d399; font-weight:600; margin-top:2px;" id="walletSub">Deposit Wallet: ₹0 • Plan: Free</div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">LEVEL</div>
+            <div class="stat-val" id="levelVal">Lv. 1</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">PROFIT / HR</div>
+            <div class="stat-val" id="pphVal">+0/hr</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">TAP POWER</div>
+            <div class="stat-val" id="tapVal">+1</div>
+          </div>
+        </div>
+
+        <div class="tap-wrap">
+          <button class="tap-btn" onclick="handleTap()">TAP TO MINE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TASK -->
+    <div id="tab-task" class="tab-page">
+      <div class="card">
+        <h3>Tasks &amp; Bonus</h3>
+        <button id="dailyBtn" class="btn btn-blue" onclick="claimDaily()">Claim Daily Bonus</button>
+
+        <div class="list-item" style="flex-direction:column; align-items:stretch;">
+          <div>
+            <strong>Sponsor Channel Task</strong>
+            <div class="sub">Channel: @free_mining_Crypto1 (+150)</div>
+          </div>
+          <button class="btn btn-dark" onclick="openLink('https://t.me/free_mining_Crypto1')">1. Join Sponsor Channel</button>
+          <button id="sponsorTaskBtn" class="btn btn-green" onclick="claimTask('sponsor')">Claim Sponsor Task</button>
+        </div>
+
+        <div class="list-item" style="flex-direction:column; align-items:stretch;">
+          <div>
+            <strong>Extra Partner Task</strong>
+            <div class="sub">Join channel &amp; claim reward (+250)</div>
+          </div>
+          <button class="btn btn-dark" onclick="openLink('https://t.me/free_mining_Crypto1')">1. Open Channel</button>
+          <button id="extraTaskBtn" class="btn btn-green" onclick="claimTask('extra')">Claim Extra Task</button>
+        </div>
+
+        <div class="list-item" style="flex-direction:column; align-items:stretch;">
+          <div>
+            <strong>Milestone Task</strong>
+            <div class="sub">Reach 500 coins balance (+300)</div>
+          </div>
+          <button id="milestoneBtn" class="btn btn-green" onclick="claimTask('milestone')">Claim 500-Coin Bonus</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MENU (PLANS & UPGRADES) -->
+    <div id="tab-menu" class="tab-page">
+      <div class="card">
+        <h3>Subscription Plans (₹10 – ₹399)</h3>
+        <div class="sub">Boost per-hour mining, tap power &amp; instant coins.</div>
+
+        <div class="list-item">
+          <div>
+            <strong>Starter Pass • ₹10 (~0.12 USDT)</strong>
+            <div class="sub">+200 Coins • +100/hr • +0 Tap (7d)</div>
+          </div>
+          <button class="pill-btn" onclick="buyPlan('starter')">Buy ₹10</button>
+        </div>
+
+        <div class="list-item">
+          <div>
+            <strong>Bronze Miner • ₹29 (~0.35 USDT)</strong>
+            <div class="sub">+600 Coins • +250/hr • +1 Tap (15d)</div>
+          </div>
+          <button class="pill-btn" onclick="buyPlan('bronze')">Buy ₹29</button>
+        </div>
+
+        <div class="list-item">
+          <div>
+            <strong>Silver Rig • ₹79 (~0.95 USDT)</strong>
+            <div class="sub">+1800 Coins • +600/hr • +2 Tap (30d)</div>
+          </div>
+          <button class="pill-btn" onclick="buyPlan('silver')">Buy ₹79</button>
+        </div>
+
+        <div class="list-item">
+          <div>
+            <strong>Gold Turbo • ₹149 (~1.8 USDT)</strong>
+            <div class="sub">+4000 Coins • +1200/hr • +3 Tap (30d)</div>
+          </div>
+          <button class="pill-btn" onclick="buyPlan('gold')">Buy ₹149</button>
+        </div>
+
+        <div class="list-item">
+          <div>
+            <strong>Platinum Pro • ₹249 (~3 USDT)</strong>
+            <div class="sub">+7500 Coins • +2500/hr • +5 Tap (30d)</div>
+          </div>
+          <button class="pill-btn" onclick="buyPlan('platinum')">Buy ₹249</button>
+        </div>
+
+        <div class="list-item">
+          <div>
+            <strong>Diamond VIP • ₹399 (~4.8 USDT)</strong>
+            <div class="sub">+15000 Coins • +5000/hr • +8 Tap (30d)</div>
+          </div>
+          <button class="pill-btn" onclick="buyPlan('diamond')">Buy ₹399</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Upgrades (Hamster Style)</h3>
+        <div class="list-item">
+          <div>
+            <strong id="rigTitle">Mining Rig (Lv. 1)</strong>
+            <div class="sub" id="rigSub">Current: +0/hr • Cost: 200</div>
+          </div>
+          <button id="rigBtn" class="pill-btn pill-blue" onclick="buyUpgrade('rig')">200</button>
+        </div>
+
+        <div class="list-item">
+          <div>
+            <strong id="tapUpTitle">Multitap Boost (Lv. 1)</strong>
+            <div class="sub" id="tapUpSub">Current: +1/tap • Cost: 150</div>
+          </div>
+          <button id="tapUpBtn" class="pill-btn pill-blue" onclick="buyUpgrade('multitap')">150</button>
+        </div>
+
+        <div class="list-item">
+          <div>
+            <strong id="energyTitle">Energy Limit (Lv. 1)</strong>
+            <div class="sub" id="energySub">Max Energy: 100 • Cost: 150</div>
+          </div>
+          <button id="energyBtn" class="pill-btn pill-blue" onclick="buyUpgrade('energy')">150</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: WALLET (DEPOSIT & WITHDRAW) -->
+    <div id="tab-wallet" class="tab-page">
+      <div class="card">
+        <h3>Deposit (INR &amp; Crypto)</h3>
+        <div class="sub">Pay via UPI, Bank/IMPS, Cards/Wallets ya USDT, BTC, BNB &amp; TRX.</div>
+
+        <div class="row-2">
+          <button id="modeInrBtn" class="btn btn-blue" onclick="setMethodMode('inr')">INR (UPI / Bank / All)</button>
+          <button id="modeCryptoBtn" class="btn btn-orange" onclick="setMethodMode('crypto')">USDT / Crypto</button>
+        </div>
+
+        <select id="cryptoSelect" onchange="updatePaymentBox()" style="display:none;">
+          <option value="USDT (BEP20)">USDT (BEP20)</option>
+          <option value="USDT (TRC20)">USDT (TRC20)</option>
+          <option value="BTC (Bitcoin)">BTC (Bitcoin)</option>
+          <option value="BNB (BEP20)">BNB (BEP20)</option>
+          <option value="TRX (TRON)">TRX (TRON)</option>
         </select>
-        <div class="qr-box">
-          <img id="upiQrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi%3A%2F%2Fpay%3Fpa%3D8882107956%40naviaxis%26pn%3DAJAY" alt="UPI QR Code" />
-          <div style="font-size:12px;font-weight:bold;">AJAY • 8882107956@naviaxis</div>
+
+        <div id="paymentDetails" class="addr-box">
+          UPI ID: <strong>80001234@nyes</strong>
         </div>
-        <div class="addr-box" id="upiDisplay">UPI ID: 8882107956@naviaxis</div>
-        <button class="btn btn-gray" onclick="copyUpiOnly()">Copy UPI ID</button>
+
+        <button class="btn btn-dark" onclick="copyPaymentInfo()">Copy Address / UPI ID</button>
+        <input id="depAmount" type="number" step="any" value="10" placeholder="Amount (e.g. 10, 29, 79, 149, 249, 399)" />
+        <input id="depTxRef" type="text" placeholder="Enter UTR / Transaction ID / Hash (TXID)" />
+        <button class="btn btn-green" onclick="submitDeposit()">Submit Deposit Proof</button>
       </div>
 
-      <div id="cryptoSection" style="display:none;">
-        <select id="cryptoCoinSelect" onchange="updateCryptoAddress()"></select>
-        <div class="addr-box" id="cryptoAddrDisplay">Select coin to view wallet address</div>
-        <button class="btn btn-gray" onclick="copyCryptoOnly()">Copy Wallet Address</button>
+      <div class="card">
+        <h3>Reward Pool &amp; Withdraw</h3>
+        <div class="sub">20% of received sponsor/ad revenue goes to the user reward pool. Payouts depend on funded pool balance &amp; rules.</div>
+        <input id="withdrawAddr" type="text" placeholder="Enter wallet address / ID (Binance, Bybit, CoinDCX, UPI)" />
+        <input id="withdrawAmt" type="number" step="any" placeholder="Withdraw amount" />
+        <button class="btn btn-blue" onclick="submitWithdraw()">Request Withdrawal</button>
       </div>
-
-      <input id="depositAmount" type="number" min="1" step="any" placeholder="Enter Amount (e.g. 10, 79, 399 or USDT)" />
-      <input id="depositTxRef" type="text" placeholder="Enter UTR / Transaction ID / Hash (TXID)" />
-      <button class="btn btn-green" onclick="submitDeposit()">Submit Deposit Proof</button>
-    </div>
-
-    <div class="card">
-      <h3>Subscription Plans (₹10 – ₹399)</h3>
-      <div class="item-sub">Boost per-hour mining, tap power & instant coins.</div>
-      <div id="plansContainer"></div>
-    </div>
-
-    <div class="card">
-      <h3>Upgrades (Hamster Style)</h3>
-      <div class="upgrade-item">
-        <div class="item-top">
-          <div>
-            <div class="item-title" id="rigTitle">Mining Rig (Lv. 1)</div>
-            <div class="item-sub" id="rigSub">Earn +120/hr per level</div>
-          </div>
-          <button class="btn btn-blue" style="width:auto;margin:0;" id="rigBtn" onclick="buyUpgrade('rig')">Upgrade</button>
-        </div>
-      </div>
-
-      <div class="upgrade-item">
-        <div class="item-top">
-          <div>
-            <div class="item-title" id="tapUpTitle">Multitap Boost (Lv. 1)</div>
-            <div class="item-sub" id="tapUpSub">+1 coin per tap per level</div>
-          </div>
-          <button class="btn btn-blue" style="width:auto;margin:0;" id="tapUpBtn" onclick="buyUpgrade('tap')">Upgrade</button>
-        </div>
-      </div>
-
-      <div class="upgrade-item">
-        <div class="item-top">
-          <div>
-            <div class="item-title" id="energyUpTitle">Energy Limit (Lv. 1)</div>
-            <div class="item-sub" id="energyUpSub">+50 max energy per level</div>
-          </div>
-          <button class="btn btn-blue" style="width:auto;margin:0;" id="energyUpBtn" onclick="buyUpgrade('energy')">Upgrade</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Tasks & Bonus</h3>
-      <button class="btn btn-blue" id="dailyBtn" onclick="claimDaily()">Daily Check-in (+200)</button>
-
-      <div class="task-item">
-        <div class="item-title">Sponsor Channel Task</div>
-        <div class="item-sub">Channel: @free_mining_Crypto1 (+150)</div>
-        <button class="btn btn-gray" onclick="openChannel()">1. Join Sponsor Channel</button>
-        <button class="btn btn-green" id="verifyBtn" onclick="verifyChannel()">2. Verify & Claim Bonus</button>
-      </div>
-
-      <div class="task-item">
-        <div class="item-title">Extra Partner Task</div>
-        <div class="item-sub">Join channel & claim reward (+250)</div>
-        <button class="btn btn-gray" onclick="openChannel()">1. Open Channel</button>
-        <button class="btn btn-green" id="extraTaskBtn" onclick="claimExtraTask()">2. Claim Extra (+250)</button>
-      </div>
-
-      <div class="task-item">
-        <div class="item-title">Milestone Task</div>
-        <div class="item-sub">Reach 500 coins balance (+300)</div>
-        <button class="btn btn-green" id="milestoneBtn" onclick="claimMilestone()">Claim 500-Coin Bonus</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Reward Pool & Withdraw</h3>
-      <div class="item-sub">
-        20% of received sponsor/ad revenue goes to the user reward pool. Payouts depend on funded pool balance & rules.
-      </div>
-      <input id="walletInput" type="text" placeholder="Enter wallet address / ID (Binance, Bybit, CoinDCX)" />
-      <button class="btn btn-green" onclick="requestWithdraw()">Request Withdraw</button>
     </div>
   </div>
 
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <button id="nav-home" class="nav-btn active" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button id="nav-task" class="nav-btn" onclick="switchTab('task')">
+      <span class="nav-icon">✅</span>
+      <span>Task</span>
+    </button>
+    <button id="nav-menu" class="nav-btn" onclick="switchTab('menu')">
+      <span class="nav-icon">📋</span>
+      <span>Menu</span>
+    </button>
+    <button id="nav-wallet" class="nav-btn" onclick="switchTab('wallet')">
+      <span class="nav-icon">👛</span>
+      <span>Wallet</span>
+    </button>
+  </nav>
+
   <script>
     const BACKEND_URL = "https://miner-backend2.onrender.com";
-    const CHANNEL_URL = "https://t.me/free_mining_Crypto1";
-    const DEFAULT_UPI = "8882107956@naviaxis";
-    const DEFAULT_PAYEE = "AJAY";
-
-    const tg = window.Telegram?.WebApp;
+    const UPI_ID = "80001234@nyes";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
-    const tgUser = tg?.initDataUnsafe?.user;
-    const initData = tg?.initData || "";
-    const userId = tgUser?.id ? String(tgUser.id) : "guest_demo_user";
-    const userName = tgUser?.first_name || tgUser?.username || "Miner";
+    const CRYPTO_ADDRS = {
+      "USDT (BEP20)": "USDT (BEP20): 0x3478510a2b00a16992aea43b3e4c2061fa0f9f3c",
+      "USDT (TRC20)": "USDT (TRC20): TYourTRC20AddressHere",
+      "BTC (Bitcoin)": "BTC (Bitcoin): bc1YourBitcoinAddressHere",
+      "BNB (BEP20)": "BNB (BEP20): 0x3478510a2b00a16992aea43b3e4c2061fa0f9f3c",
+      "TRX (TRON)": "TRX (TRON): TYourTronAddressHere"
+    };
 
-    let currentPayMode = "INR";
-    let currentUpiId = DEFAULT_UPI;
-    let cryptoWalletsMap = {};
-    let plansList = [];
+    let payMode = "inr";
+    let state = {
+      telegram_id: tg?.initDataUnsafe?.user?.id || 7579261395,
+      username: tg?.initDataUnsafe?.user?.first_name || "Crypto mining Free",
+      coins: 0,
+      energy: 100,
+      max_energy: 100,
+      level: 1,
+      profit_per_hour: 0,
+      tap_power: 1,
+      inr_balance: 0,
+      plan_name: "Free",
+      rig_lv: 1,
+      tap_lv: 1,
+      energy_lv: 1
+    };
 
-    function setMsg(text, isError = false) {
-      const el = document.getElementById("msg");
-      el.textContent = text || "";
-      el.className = isError ? "msg err" : "msg";
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
     }
 
-    function setPayMode(mode) {
-      currentPayMode = mode;
-      document.getElementById("inrSection").style.display = mode === "INR" ? "block" : "none";
-      document.getElementById("cryptoSection").style.display = mode === "CRYPTO" ? "block" : "none";
-    }
-
-    function updateCryptoAddress() {
-      const coin = document.getElementById("cryptoCoinSelect").value;
-      const addr = cryptoWalletsMap[coin] || "Wallet not configured";
-      document.getElementById("cryptoAddrDisplay").textContent = `${coin}: ${addr}`;
-    }
-
-    function copyUpiOnly() {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(currentUpiId);
-        setMsg(`UPI ID copied: ${currentUpiId}`);
+    function openLink(url) {
+      if (tg && tg.openTelegramLink && url.startsWith("https://t.me/")) {
+        tg.openTelegramLink(url);
+      } else if (tg && tg.openLink) {
+        tg.openLink(url);
+      } else {
+        window.open(url, "_blank");
       }
     }
 
-    function copyCryptoOnly() {
-      const coin = document.getElementById("cryptoCoinSelect").value;
-      const addr = cryptoWalletsMap[coin] || "";
-      if (addr && navigator.clipboard) {
-        navigator.clipboard.writeText(addr);
-        setMsg(`${coin} address copied!`);
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-page").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+      document.getElementById(`nav-${tabName}`).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderUI() {
+      document.getElementById("userLabel").textContent = `User: ${state.username} (${state.telegram_id})`;
+      document.getElementById("coinsVal").textContent = Math.floor(state.coins);
+      document.getElementById("energyLabel").textContent = `Energy: ${Math.floor(state.energy)} / ${state.max_energy}`;
+      document.getElementById("walletSub").textContent = `Deposit Wallet: ₹${state.inr_balance} • Plan: ${state.plan_name}`;
+      document.getElementById("levelVal").textContent = `Lv. ${state.level}`;
+      document.getElementById("pphVal").textContent = `+${state.profit_per_hour}/hr`;
+      document.getElementById("tapVal").textContent = `+${state.tap_power}`;
+    }
+
+    function setMethodMode(mode) {
+      payMode = mode;
+      document.getElementById("cryptoSelect").style.display = mode === "crypto" ? "block" : "none";
+      updatePaymentBox();
+    }
+
+    function updatePaymentBox() {
+      const box = document.getElementById("paymentDetails");
+      if (payMode === "inr") {
+        box.innerHTML = `UPI ID: <strong>${UPI_ID}</strong>`;
+      } else {
+        const coin = document.getElementById("cryptoSelect").value;
+        box.textContent = CRYPTO_ADDRS[coin] || coin;
       }
     }
 
-    function renderPlans(plans, activePlan) {
-      const box = document.getElementById("plansContainer");
-      if (!plans || !plans.length) return;
-      box.innerHTML = plans.map((p) => `
-        <div class="plan-item">
-          <div class="item-top">
-            <div>
-              <div class="item-title">${p.name} • ₹${p.priceInr} (~${p.priceUsdt} USDT)</div>
-              <div class="item-sub">+${p.bonusCoins} Coins • +${p.bonusPerHour}/hr • +${p.bonusTap} Tap (${p.days}d)</div>
-            </div>
-            <button class="btn btn-amber" style="width:auto;margin:0;" onclick="activatePlan('${p.id}', ${p.priceInr})">
-              ${activePlan === p.name ? "Active" : "Buy ₹" + p.priceInr}
-            </button>
-          </div>
-        </div>
-      `).join("");
+    function copyPaymentInfo() {
+      const txt = payMode === "inr"
+        ? UPI_ID
+        : (document.getElementById("paymentDetails").textContent.split(": ")[1] || "");
+      navigator.clipboard?.writeText(txt.trim());
+      showToast("Copied!");
     }
 
-    function renderState(data) {
-      const u = data.user || data;
-      const balance = u.coins ?? u.balance ?? 0;
-      const energy = u.energy ?? 0;
-      const maxEnergy = u.maxEnergy ?? 100;
-      const level = u.level ?? 1;
-      const profitPerHour = u.profitPerHour ?? 0;
-      const tapPower = u.tapPower ?? 1;
-      const costs = u.upgrades || { tapCost: 150, energyCost: 150, rigCost: 200 };
-
-      document.getElementById("userInfo").textContent = `User: ${u.firstName || userName} (${userId})`;
-      document.getElementById("balance").textContent = String(balance);
-      document.getElementById("energy").textContent = `Energy: ${energy} / ${maxEnergy}`;
-      document.getElementById("walletBalLine").textContent = `Deposit Wallet: ₹${u.inrBalance ?? 0} • Plan: ${u.activePlan || "Free"}`;
-      document.getElementById("levelVal").textContent = `Lv. ${level}`;
-      document.getElementById("profitVal").textContent = `+${profitPerHour}/hr`;
-      document.getElementById("tapPowerVal").textContent = `+${tapPower}`;
-
-      if (u.paymentConfig) {
-        currentUpiId = u.paymentConfig.upiId || DEFAULT_UPI;
-        const payee = encodeURIComponent(u.paymentConfig.merchantName || DEFAULT_PAYEE);
-        const paEncoded = encodeURIComponent(currentUpiId);
-        document.getElementById("upiDisplay").textContent = `UPI ID: ${currentUpiId}`;
-        document.getElementById("upiQrImg").src =
-          `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi%3A%2F%2Fpay%3Fpa%3D${paEncoded}%26pn%3D${payee}`;
-
-        cryptoWalletsMap = u.paymentConfig.cryptoWallets || {};
-        const selectEl = document.getElementById("cryptoCoinSelect");
-        if (selectEl.options.length === 0) {
-          Object.keys(cryptoWalletsMap).forEach((coin) => {
-            const opt = document.createElement("option");
-            opt.value = coin;
-            opt.textContent = coin;
-            selectEl.appendChild(opt);
-          });
-          updateCryptoAddress();
-        }
-        plansList = u.paymentConfig.plans || [];
-        renderPlans(plansList, u.activePlan);
-      }
-
-      document.getElementById("rigTitle").textContent = `Mining Rig (Lv. ${u.rigLevel || 1})`;
-      document.getElementById("rigSub").textContent = `Current: +${profitPerHour}/hr • Cost: ${costs.rigCost}`;
-      document.getElementById("rigBtn").textContent = `${costs.rigCost}`;
-
-      document.getElementById("tapUpTitle").textContent = `Multitap Boost (Lv. ${u.tapLevel || 1})`;
-      document.getElementById("tapUpSub").textContent = `Current: +${tapPower}/tap • Cost: ${costs.tapCost}`;
-      document.getElementById("tapUpBtn").textContent = `${costs.tapCost}`;
-
-      document.getElementById("energyUpTitle").textContent = `Energy Limit (Lv. ${u.energyLevel || 1})`;
-      document.getElementById("energyUpSub").textContent = `Max: ${maxEnergy} • Cost: ${costs.energyCost}`;
-      document.getElementById("energyUpBtn").textContent = `${costs.energyCost}`;
-
-      const dailyBtn = document.getElementById("dailyBtn");
-      dailyBtn.disabled = Boolean(u.dailyClaimed);
-      dailyBtn.textContent = u.dailyClaimed ? "Daily Bonus Claimed" : "Daily Check-in (+200)";
-
-      const verifyBtn = document.getElementById("verifyBtn");
-      verifyBtn.disabled = Boolean(u.channelClaimed);
-      verifyBtn.textContent = u.channelClaimed ? "Sponsor Task Claimed" : "2. Verify & Claim Bonus";
-
-      const extraBtn = document.getElementById("extraTaskBtn");
-      extraBtn.disabled = Boolean(u.extraTaskClaimed);
-      extraBtn.textContent = u.extraTaskClaimed ? "Extra Task Claimed" : "2. Claim Extra (+250)";
-
-      const mileBtn = document.getElementById("milestoneBtn");
-      mileBtn.disabled = Boolean(u.milestoneClaimed);
-      mileBtn.textContent = u.milestoneClaimed ? "Milestone Claimed" : "Claim 500-Coin Bonus";
-    }
-
-    async function postApi(path, extraBody = {}) {
+    async function apiPost(path, payload) {
       const res = await fetch(`${BACKEND_URL}${path}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ initData, userId, userName, ...extraBody })
+        body: JSON.stringify({ ...payload, telegram_id: state.telegram_id, username: state.username })
       });
-      const data = await res.json();
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.message || "Request failed");
-      }
-      return data;
+      return res.json();
     }
 
-    async function loadProfile() {
+    async function syncState() {
       try {
-        const data = await postApi("/api/user");
-        renderState(data);
-      } catch (e) {
-        setMsg(e.message || "Backend connect nahi ho pa raha.", true);
-      }
-    }
-
-    async function submitDeposit() {
-      const amount = Number(document.getElementById("depositAmount").value || 0);
-      const txRef = document.getElementById("depositTxRef").value.trim();
-      const method = currentPayMode === "INR"
-        ? document.getElementById("inrMethodSelect").value
-        : document.getElementById("cryptoCoinSelect").value;
-      const currency = currentPayMode === "INR" ? "INR" : document.getElementById("cryptoCoinSelect").value;
-
-      if (amount <= 0 || !txRef) {
-        setMsg("Amount aur UTR / TXID zaroor dalein.", true);
-        return;
-      }
-
-      try {
-        const data = await postApi("/api/deposit", { method, currency, amount, txRef });
-        document.getElementById("depositAmount").value = "";
-        document.getElementById("depositTxRef").value = "";
-        setMsg(data.message || "Deposit submitted!");
-      } catch (e) {
-        setMsg(e.message || "Deposit error.", true);
-      }
-    }
-
-    async function activatePlan(planId, priceInr) {
-      try {
-        const data = await postApi("/api/subscribe", { planId });
-        renderState(data);
-        setMsg(data.message || "Subscription activated!");
-      } catch (e) {
-        document.getElementById("depositAmount").value = priceInr;
-        setMsg(e.message || `Pehle ₹${priceInr} deposit karein.`, true);
+        const data = await apiPost("/api/state", {});
+        if (data && data.user) {
+          state = { ...state, ...data.user };
+          renderUI();
+        }
+      } catch (_) {
+        renderUI();
       }
     }
 
     async function handleTap() {
-      try {
-        const data = await postApi("/api/tap", { taps: 1 });
-        renderState(data);
-        setMsg("");
-      } catch (e) {
-        setMsg(e.message || "Tap error.", true);
+      if (state.energy < state.tap_power) {
+        showToast("Energy kam hai!");
+        return;
       }
-    }
-
-    async function buyUpgrade(type) {
+      state.coins += state.tap_power;
+      state.energy -= state.tap_power;
+      renderUI();
       try {
-        const data = await postApi("/api/upgrade", { type });
-        renderState(data);
-        setMsg(data.message || "Upgrade complete!");
-      } catch (e) {
-        setMsg(e.message || "Upgrade nahi ho paaya.", true);
-      }
+        const data = await apiPost("/api/tap", {});
+        if (data && data.user) {
+          state = { ...state, ...data.user };
+          renderUI();
+        }
+      } catch (_) {}
     }
 
     async function claimDaily() {
       try {
-        const data = await postApi("/api/daily-bonus");
-        renderState(data);
-        setMsg(data.message || "Daily bonus mila!");
+        const data = await apiPost("/api/claim-daily", {});
+        showToast(data.message || "Daily bonus updated");
+        await syncState();
       } catch (e) {
-        setMsg(e.message || "Daily bonus error.", true);
+        showToast("Error claiming daily bonus");
       }
     }
 
-    function openChannel() {
-      if (tg?.openTelegramLink) {
-        tg.openTelegramLink(CHANNEL_URL);
-      } else {
-        window.open(CHANNEL_URL, "_blank");
-      }
-    }
-
-    async function verifyChannel() {
+    async function claimTask(taskType) {
       try {
-        const data = await postApi("/api/verify-channel", { channel: "@free_mining_Crypto1" });
-        renderState(data);
-        setMsg(data.message || "Bonus claim ho gaya!");
+        const data = await apiPost("/api/claim-task", { taskType });
+        showToast(data.message || "Task updated");
+        await syncState();
       } catch (e) {
-        setMsg(e.message || "Verify endpoint check karein.", true);
+        showToast("Error claiming task");
       }
     }
 
-    async function claimExtraTask() {
+    async function buyPlan(planId) {
       try {
-        const data = await postApi("/api/tasks/extra");
-        renderState(data);
-        setMsg(data.message || "Extra task complete!");
+        const data = await apiPost("/api/buy-plan", { planId });
+        showToast(data.message || "Plan status updated");
+        await syncState();
       } catch (e) {
-        setMsg(e.message || "Task error.", true);
+        showToast("Error buying plan");
       }
     }
 
-    async function claimMilestone() {
+    async function buyUpgrade(upgradeType) {
       try {
-        const data = await postApi("/api/tasks/milestone");
-        renderState(data);
-        setMsg(data.message || "Milestone bonus mila!");
+        const data = await apiPost("/api/upgrade", { upgradeType });
+        showToast(data.message || "Upgrade updated");
+        await syncState();
       } catch (e) {
-        setMsg(e.message || "Milestone error.", true);
+        showToast("Error upgrading");
       }
     }
 
-    async function requestWithdraw() {
-      const wallet = document.getElementById("walletInput").value.trim();
-      if (!wallet) {
-        setMsg("Pehle wallet address / ID dalein.", true);
+    async function submitDeposit() {
+      const amount = Number(document.getElementById("depAmount").value || 0);
+      const tx_ref = document.getElementById("depTxRef").value.trim();
+      const currency = payMode === "inr" ? "INR" : document.getElementById("cryptoSelect").value;
+      if (!amount || !tx_ref) {
+        showToast("Amount aur UTR/TXID dalein");
         return;
       }
       try {
-        const data = await postApi("/api/withdraw", { wallet });
-        setMsg(data.message || "Withdraw request submitted!");
+        const data = await apiPost("/api/deposit", { method: payMode, currency, amount, tx_ref });
+        showToast(data.message || "Deposit submitted for approval");
+        document.getElementById("depTxRef").value = "";
       } catch (e) {
-        setMsg(e.message || "Withdraw error.", true);
+        showToast("Deposit submit error");
       }
     }
 
-    loadProfile();
-    setInterval(loadProfile, 10000);
+    async function submitWithdraw() {
+      const address = document.getElementById("withdrawAddr").value.trim();
+      const amount = Number(document.getElementById("withdrawAmt").value || 0);
+      if (!address || !amount) {
+        showToast("Wallet address aur amount dalein");
+        return;
+      }
+      try {
+        const data = await apiPost("/api/withdraw", { address, amount });
+        showToast(data.message || "Withdraw request sent");
+      } catch (e) {
+        showToast("Withdraw error");
+      }
+    }
+
+    renderUI();
+    syncState();
   </script>
 </body>
 </html>
