@@ -13,217 +13,350 @@
       color: #fff;
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 18px;
-    }
-    .card {
-      width: 100%;
-      max-width: 420px;
-      background: #1f2630;
-      border: 1px solid #303846;
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-    .balance {
-      font-size: 32px;
-      font-weight: bold;
-      color: #f5b942;
-      margin: 6px 0;
-    }
-    .sub { color: #9aa5b4; font-size: 13px; }
-    .tap-wrap {
-      display: flex;
       justify-content: center;
-      margin: 22px 0;
+      padding: 14px;
     }
-    .tap-btn {
-      width: 180px;
-      height: 180px;
+    .app { width: 100%; max-width: 440px; padding-bottom: 24px; }
+    .card {
+      background: #1c2330;
+      border: 1px solid #2d3748;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mini-box {
+      background: #131822;
+      border: 1px solid #2a3446;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .mini-label { font-size: 11px; color: #9fb0c7; }
+    .mini-val { font-size: 14px; font-weight: bold; color: #ffd54f; margin-top: 2px; }
+    .balance { font-size: 28px; font-weight: bold; color: #ffd54f; margin: 4px 0; }
+    .energy { font-size: 13px; color: #9fb0c7; }
+    .msg { font-size: 13px; margin-top: 8px; min-height: 18px; color: #6ee7b7; }
+    .msg.err { color: #fca5a5; }
+    .mine-wrap { display: flex; justify-content: center; margin: 16px 0; }
+    .mine-btn {
+      width: 175px;
+      height: 175px;
       border-radius: 50%;
-      border: 5px solid #f5b942;
-      background: radial-gradient(circle at 30% 30%, #ffd56b, #d9820b);
-      color: #111;
-      font-size: 22px;
+      border: 4px solid #fbbf24;
+      background: radial-gradient(circle at 30% 30%, #fde047, #d97706);
+      color: #111827;
+      font-size: 18px;
       font-weight: bold;
       cursor: pointer;
-      box-shadow: 0 10px 25px rgba(245, 185, 66, 0.35);
-      transition: transform 0.08s ease;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
     }
-    .tap-btn:active { transform: scale(0.94); }
+    .mine-btn:active { transform: scale(0.96); }
     .btn {
       width: 100%;
-      padding: 12px;
+      padding: 10px 12px;
       border: none;
       border-radius: 10px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: bold;
       cursor: pointer;
       margin-top: 8px;
     }
-    .btn-primary { background: #2ea043; color: #fff; }
-    .btn-sec { background: #2b3442; color: #fff; }
-    .status { font-size: 13px; color: #7ee787; margin-top: 8px; min-height: 18px; }
-    .err { color: #ff7b72; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-gray { background: #334155; color: #fff; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .upgrade-item, .task-item {
+      background: #131822;
+      border: 1px solid #2a3446;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .item-title { font-size: 14px; font-weight: bold; }
+    .item-sub { font-size: 12px; color: #9fb0c7; margin-top: 4px; }
     input {
       width: 100%;
       padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #3c4657;
-      background: #12161c;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
       color: #fff;
       margin-top: 8px;
     }
+    h3 { margin: 0 0 6px 0; font-size: 16px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="sub">User: <span id="userLabel">Loading...</span></div>
-    <div class="balance" id="balance">0</div>
-    <div class="sub">Energy: <span id="energy">100</span> / <span id="maxEnergy">100</span></div>
-    <div class="status" id="statusMsg"></div>
-  </div>
+  <div class="app">
+    <div class="card">
+      <div id="userInfo" class="energy">Loading profile...</div>
+      <div class="balance" id="balance">0</div>
+      <div class="energy" id="energy">Energy: 0 / 100</div>
+      <div class="stats-row" style="margin-top:10px;">
+        <div class="mini-box">
+          <div class="mini-label">LEVEL</div>
+          <div class="mini-val" id="levelVal">Lv. 1</div>
+        </div>
+        <div class="mini-box">
+          <div class="mini-label">PROFIT / HR</div>
+          <div class="mini-val" id="profitVal">+0/hr</div>
+        </div>
+        <div class="mini-box">
+          <div class="mini-label">TAP POWER</div>
+          <div class="mini-val" id="tapPowerVal">+1</div>
+        </div>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
 
-  <div class="tap-wrap">
-    <button class="tap-btn" id="tapBtn">TAP TO MINE</button>
-  </div>
+    <div class="mine-wrap">
+      <button class="mine-btn" id="tapBtn" onclick="handleTap()">TAP TO MINE</button>
+    </div>
 
-  <div class="card">
-    <div style="font-weight:bold; margin-bottom:6px;">Sponsor Channel Task</div>
-    <div class="sub">Channel: @free_mining_Crypto1</div>
-    <button class="btn btn-sec" onclick="openSponsor()">1. Join Sponsor Channel</button>
-    <button class="btn btn-primary" onclick="verifyChannel()">2. Verify & Claim Bonus</button>
-  </div>
+    <div class="card">
+      <h3>Upgrades (Hamster Style)</h3>
+      <div class="upgrade-item">
+        <div class="item-top">
+          <div>
+            <div class="item-title" id="rigTitle">Mining Rig (Lv. 1)</div>
+            <div class="item-sub" id="rigSub">Earn +120/hr per level</div>
+          </div>
+          <button class="btn btn-blue" style="width:auto;margin:0;" id="rigBtn" onclick="buyUpgrade('rig')">Upgrade</button>
+        </div>
+      </div>
 
-  <div class="card">
-    <div style="font-weight:bold; margin-bottom:6px;">Withdraw</div>
-    <input id="walletInput" type="text" placeholder="Enter wallet address / ID" />
-    <button class="btn btn-sec" onclick="requestWithdraw()">Request Withdraw</button>
+      <div class="upgrade-item">
+        <div class="item-top">
+          <div>
+            <div class="item-title" id="tapUpTitle">Multitap Boost (Lv. 1)</div>
+            <div class="item-sub" id="tapUpSub">+1 coin per tap per level</div>
+          </div>
+          <button class="btn btn-blue" style="width:auto;margin:0;" id="tapUpBtn" onclick="buyUpgrade('tap')">Upgrade</button>
+        </div>
+      </div>
+
+      <div class="upgrade-item">
+        <div class="item-top">
+          <div>
+            <div class="item-title" id="energyUpTitle">Energy Limit (Lv. 1)</div>
+            <div class="item-sub" id="energyUpSub">+50 max energy per level</div>
+          </div>
+          <button class="btn btn-blue" style="width:auto;margin:0;" id="energyUpBtn" onclick="buyUpgrade('energy')">Upgrade</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Tasks & Bonus</h3>
+      <button class="btn btn-blue" id="dailyBtn" onclick="claimDaily()">Daily Check-in (+200)</button>
+
+      <div class="task-item">
+        <div class="item-title">Sponsor Channel Task</div>
+        <div class="item-sub">Channel: @free_mining_Crypto1 (+150)</div>
+        <button class="btn btn-gray" onclick="openChannel()">1. Join Sponsor Channel</button>
+        <button class="btn btn-green" id="verifyBtn" onclick="verifyChannel()">2. Verify & Claim Bonus</button>
+      </div>
+
+      <div class="task-item">
+        <div class="item-title">Extra Partner Task</div>
+        <div class="item-sub">Join channel & claim reward (+250)</div>
+        <button class="btn btn-gray" onclick="openChannel()">1. Open Channel</button>
+        <button class="btn btn-green" id="extraTaskBtn" onclick="claimExtraTask()">2. Claim Extra (+250)</button>
+      </div>
+
+      <div class="task-item">
+        <div class="item-title">Milestone Task</div>
+        <div class="item-sub">Reach 500 coins balance (+300)</div>
+        <button class="btn btn-green" id="milestoneBtn" onclick="claimMilestone()">Claim 500-Coin Bonus</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Withdraw</h3>
+      <input id="walletInput" type="text" placeholder="Enter wallet address / ID" />
+      <button class="btn btn-green" onclick="requestWithdraw()">Request Withdraw</button>
+    </div>
   </div>
 
   <script>
     const BACKEND_URL = "https://miner-backend2.onrender.com";
-    const SPONSOR_CHANNEL = "@free_mining_Crypto1";
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const CHANNEL_URL = "https://t.me/free_mining_Crypto1";
+    const tg = window.Telegram?.WebApp;
     if (tg) {
-      tg.expand();
       tg.ready();
+      tg.expand();
     }
 
-    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-    const userId = tgUser ? String(tgUser.id) : "demo_user_1";
-    const userName = tgUser ? (tgUser.username || tgUser.first_name || "Miner") : "Demo Miner";
-    document.getElementById("userLabel").textContent = `${userName} (${userId})`;
+    const tgUser = tg?.initDataUnsafe?.user;
+    const initData = tg?.initData || "";
+    const userId = tgUser?.id ? String(tgUser.id) : "guest_demo_user";
+    const userName = tgUser?.first_name || tgUser?.username || "Miner";
 
-    let state = { balance: 0, energy: 100, maxEnergy: 100 };
-
-    function setMsg(text, isErr = false) {
-      const el = document.getElementById("statusMsg");
-      el.textContent = text;
-      el.className = isErr ? "status err" : "status";
+    function setMsg(text, isError = false) {
+      const el = document.getElementById("msg");
+      el.textContent = text || "";
+      el.className = isError ? "msg err" : "msg";
     }
 
-    function render() {
-      document.getElementById("balance").textContent = Number(state.balance || 0).toLocaleString();
-      document.getElementById("energy").textContent = state.energy ?? 100;
-      document.getElementById("maxEnergy").textContent = state.maxEnergy ?? 100;
+    function renderState(data) {
+      const u = data.user || data;
+      const balance = u.coins ?? u.balance ?? 0;
+      const energy = u.energy ?? 0;
+      const maxEnergy = u.maxEnergy ?? 100;
+      const level = u.level ?? 1;
+      const profitPerHour = u.profitPerHour ?? 0;
+      const tapPower = u.tapPower ?? 1;
+      const costs = u.upgrades || { tapCost: 150, energyCost: 150, rigCost: 200 };
+
+      document.getElementById("userInfo").textContent = `User: ${u.firstName || userName} (${userId})`;
+      document.getElementById("balance").textContent = String(balance);
+      document.getElementById("energy").textContent = `Energy: ${energy} / ${maxEnergy}`;
+      document.getElementById("levelVal").textContent = `Lv. ${level}`;
+      document.getElementById("profitVal").textContent = `+${profitPerHour}/hr`;
+      document.getElementById("tapPowerVal").textContent = `+${tapPower}`;
+
+      document.getElementById("rigTitle").textContent = `Mining Rig (Lv. ${u.rigLevel || 1})`;
+      document.getElementById("rigSub").textContent = `Current: +${profitPerHour}/hr • Cost: ${costs.rigCost}`;
+      document.getElementById("rigBtn").textContent = `${costs.rigCost}`;
+
+      document.getElementById("tapUpTitle").textContent = `Multitap Boost (Lv. ${u.tapLevel || 1})`;
+      document.getElementById("tapUpSub").textContent = `Current: +${tapPower}/tap • Cost: ${costs.tapCost}`;
+      document.getElementById("tapUpBtn").textContent = `${costs.tapCost}`;
+
+      document.getElementById("energyUpTitle").textContent = `Energy Limit (Lv. ${u.energyLevel || 1})`;
+      document.getElementById("energyUpSub").textContent = `Max: ${maxEnergy} • Cost: ${costs.energyCost}`;
+      document.getElementById("energyUpBtn").textContent = `${costs.energyCost}`;
+
+      const dailyBtn = document.getElementById("dailyBtn");
+      dailyBtn.disabled = Boolean(u.dailyClaimed);
+      dailyBtn.textContent = u.dailyClaimed ? "Daily Bonus Claimed" : "Daily Check-in (+200)";
+
+      const verifyBtn = document.getElementById("verifyBtn");
+      verifyBtn.disabled = Boolean(u.channelClaimed);
+      verifyBtn.textContent = u.channelClaimed ? "Sponsor Task Claimed" : "2. Verify & Claim Bonus";
+
+      const extraBtn = document.getElementById("extraTaskBtn");
+      extraBtn.disabled = Boolean(u.extraTaskClaimed);
+      extraBtn.textContent = u.extraTaskClaimed ? "Extra Task Claimed" : "2. Claim Extra (+250)";
+
+      const mileBtn = document.getElementById("milestoneBtn");
+      mileBtn.disabled = Boolean(u.milestoneClaimed);
+      mileBtn.textContent = u.milestoneClaimed ? "Milestone Claimed" : "Claim 500-Coin Bonus";
+    }
+
+    async function postApi(path, extraBody = {}) {
+      const res = await fetch(`${BACKEND_URL}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initData, userId, userName, ...extraBody })
+      });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.message || "Request failed");
+      }
+      return data;
     }
 
     async function loadProfile() {
       try {
-        const res = await fetch(`${BACKEND_URL}/api/user`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId, userName, initData: tg ? tg.initData : "" })
-        });
-        const data = await res.json();
-        if (data && (data.balance !== undefined || data.user)) {
-          const u = data.user || data;
-          state.balance = u.balance ?? 0;
-          state.energy = u.energy ?? 100;
-          state.maxEnergy = u.maxEnergy ?? 100;
-          render();
-        }
+        const data = await postApi("/api/user");
+        renderState(data);
       } catch (e) {
-        setMsg("Server waking up or connecting...", true);
+        setMsg(e.message || "Backend connect nahi ho pa raha.", true);
       }
     }
 
-    document.getElementById("tapBtn").addEventListener("click", async () => {
-      if ((state.energy ?? 1) <= 0) {
-        setMsg("Energy khatam! Thodi der baad try karein.", true);
-        return;
-      }
-      state.balance = (state.balance || 0) + 1;
-      state.energy = Math.max(0, (state.energy ?? 100) - 1);
-      render();
-
+    async function handleTap() {
       try {
-        const res = await fetch(`${BACKEND_URL}/api/tap`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId, taps: 1, initData: tg ? tg.initData : "" })
-        });
-        const data = await res.json();
-        const u = data.user || data;
-        if (u && u.balance !== undefined) {
-          state.balance = u.balance;
-          state.energy = u.energy ?? state.energy;
-          render();
-        }
+        const data = await postApi("/api/tap", { taps: 1 });
+        renderState(data);
+        setMsg("");
       } catch (e) {
-        setMsg("Sync error, retry karein.", true);
+        setMsg(e.message || "Tap error.", true);
       }
-    });
+    }
 
-    function openSponsor() {
-      const ch = SPONSOR_CHANNEL.replace("@", "");
-      const url = `https://t.me/${ch}`;
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-      else window.open(url, "_blank");
+    async function buyUpgrade(type) {
+      try {
+        const data = await postApi("/api/upgrade", { type });
+        renderState(data);
+        setMsg(data.message || "Upgrade complete!");
+      } catch (e) {
+        setMsg(e.message || "Upgrade nahi ho paaya.", true);
+      }
+    }
+
+    async function claimDaily() {
+      try {
+        const data = await postApi("/api/daily-bonus");
+        renderState(data);
+        setMsg(data.message || "Daily bonus mila!");
+      } catch (e) {
+        setMsg(e.message || "Daily bonus error.", true);
+      }
+    }
+
+    function openChannel() {
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(CHANNEL_URL);
+      } else {
+        window.open(CHANNEL_URL, "_blank");
+      }
     }
 
     async function verifyChannel() {
       try {
-        const res = await fetch(`${BACKEND_URL}/api/verify-channel`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId, channel: SPONSOR_CHANNEL })
-        });
-        const data = await res.json();
-        if (data.ok || data.verified || data.success) {
-          setMsg(data.message || "Channel verified!");
-          loadProfile();
-        } else {
-          setMsg(data.message || "Pehle channel join karein.", true);
-        }
+        const data = await postApi("/api/verify-channel", { channel: "@free_mining_Crypto1" });
+        renderState(data);
+        setMsg(data.message || "Bonus claim ho gaya!");
       } catch (e) {
-        setMsg("Verify endpoint check karein.", true);
+        setMsg(e.message || "Verify endpoint check karein.", true);
+      }
+    }
+
+    async function claimExtraTask() {
+      try {
+        const data = await postApi("/api/tasks/extra");
+        renderState(data);
+        setMsg(data.message || "Extra task complete!");
+      } catch (e) {
+        setMsg(e.message || "Task error.", true);
+      }
+    }
+
+    async function claimMilestone() {
+      try {
+        const data = await postApi("/api/tasks/milestone");
+        renderState(data);
+        setMsg(data.message || "Milestone bonus mila!");
+      } catch (e) {
+        setMsg(e.message || "Milestone error.", true);
       }
     }
 
     async function requestWithdraw() {
       const wallet = document.getElementById("walletInput").value.trim();
       if (!wallet) {
-        setMsg("Wallet address dalein.", true);
+        setMsg("Pehle wallet address / ID dalein.", true);
         return;
       }
       try {
-        const res = await fetch(`${BACKEND_URL}/api/withdraw`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId, wallet })
-        });
-        const data = await res.json();
-        setMsg(data.message || (data.ok ? "Withdraw request submitted!" : "Withdraw failed."), !data.ok);
+        const data = await postApi("/api/withdraw", { wallet });
+        setMsg(data.message || "Withdraw request submitted!");
       } catch (e) {
-        setMsg("Withdraw error.", true);
+        setMsg(e.message || "Withdraw error.", true);
       }
     }
 
     loadProfile();
+    setInterval(loadProfile, 10000);
   </script>
 </body>
 </html>
-          
